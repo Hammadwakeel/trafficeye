@@ -44,6 +44,7 @@ calibration:                           # optional; enables km/h speeds and queue
     - {a: [x, y], b: [x, y], distance_m: 9, note: "lane dash period"}
 
 speed: {window_s: 1.0, min_span_s: 0.4, max_kmh: 250, smoothing: 0.5}
+counting: {deadband_px: 3, confirm_frames: 2, min_displacement_px: 0}   # line-crossing rules (optional section)
 queue: {stop_speed_kmh: 5, stop_px_per_s: 10, min_stopped_s: 1.0}
 
 signals:
