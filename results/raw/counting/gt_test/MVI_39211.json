@@ -1,0 +1,37 @@
+{
+  "sequence": "MVI_39211",
+  "attributes": {
+    "camera_state": "stable",
+    "sence_weather": "sunny"
+  },
+  "frames_used": [
+    1,
+    476
+  ],
+  "line_y": 254,
+  "counts": {
+    "down": 7,
+    "up": 2
+  },
+  "gt_tracks": 9,
+  "ignored_regions": [
+    [
+      [
+        380.75,
+        0.5
+      ],
+      [
+        960.5,
+        0.5
+      ],
+      [
+        960.5,
+        97.25
+      ],
+      [
+        380.75,
+        97.25
+      ]
+    ]
+  ]
+}
