@@ -111,6 +111,9 @@ class CalibrationConfig:
 
 @dataclass
 class SpeedConfig:
+    method: str = "kalman"  # kalman (constant-velocity Kalman filter in metres) | window (LS fit)
+    accel_std: float = 3.0  # Kalman process noise: acceleration std, m/s^2 (px/s^2 if uncalibrated)
+    meas_std: float = 0.5  # Kalman measurement noise: position std, m (px if uncalibrated)
     window_s: float = 1.0
     min_span_s: float = 0.4
     max_kmh: float = 250.0
@@ -119,6 +122,7 @@ class SpeedConfig:
 
 @dataclass
 class QueueConfig:
+    occupancy_window_s: float = 60.0  # time-occupancy window per lane
     stop_speed_kmh: float = 5.0
     stop_px_per_s: float = 10.0  # used when no calibration is configured
     min_stopped_s: float = 1.0
@@ -177,6 +181,10 @@ class RulesConfig:
 @dataclass
 class RecommendConfig:
     enabled: bool = True
+    method: str = "webster"  # webster (optimal cycle + split from flow ratios) | proportional
+    saturation_flow_vph: float = 1800.0  # per lane
+    min_cycle_s: float = 40.0
+    max_cycle_s: float = 150.0
     cycle_s: float = 90.0
     lost_time_s: float = 12.0
     min_green_s: float = 10.0

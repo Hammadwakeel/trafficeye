@@ -96,3 +96,20 @@ def test_implausible_speed_rejected() -> None:
     for i in range(10, 13):
         est.update(1, i * 0.1, (0.0, 1000.0 * i))  # teleport (ID switch)
     assert est.speed_kmh(1) == good
+
+
+@pytest.mark.parametrize("kmh", [30.0, 80.0])
+def test_kalman_speed_with_jitter(kmh: float) -> None:
+    rng = np.random.default_rng(1)
+    w2i = _camera_h()
+    world = [(-1.75, 10), (1.75, 10), (1.75, 40), (-1.75, 40)]
+    cal = Calibration.from_points([apply_homography(w2i, p) for p in world], world)
+    est = SpeedEstimator(cal, method="kalman", accel_std=2.0, meas_std=0.3, min_span_s=0.5)
+    vals = []
+    for i in range(75):
+        t = i / 25.0
+        x, y = apply_homography(w2i, (0.0, 12.0 + kmh / 3.6 * t))
+        s = est.update(1, t, (x + rng.normal(0, 1.5), y + rng.normal(0, 1.5)))
+        if s is not None and t > 1.5:
+            vals.append(s)
+    assert vals and abs(np.median(vals) - kmh) / kmh < 0.05

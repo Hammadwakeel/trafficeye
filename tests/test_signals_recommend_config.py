@@ -84,3 +84,23 @@ def test_example_configs_parse() -> None:
     assert files, "no example configs found"
     for f in files:
         load_config(f)
+
+
+def test_webster_cycle_and_split() -> None:
+    from trafficeye.config import RecommendConfig
+    from trafficeye.recommend import recommend, webster_cycle
+
+    # textbook check: L = 10 s, Y = 0.5 -> C0 = (15 + 5) / 0.5 = 40 s
+    assert webster_cycle(0.5, 10, 30, 150) == pytest.approx(40.0)
+    assert webster_cycle(0.95, 10, 30, 150) == 150  # near saturation -> max cycle
+    cfg = RecommendConfig(method="webster", lost_time_s=10, min_cycle_s=30, max_cycle_s=150,
+                          min_green_s=5, max_green_s=100, saturation_flow_vph=1800)
+    # A: 15 veh/min = 900 veh/h -> y = 0.5 ; B: 5 veh/min = 300 veh/h -> y = 1/6
+    r = recommend(cfg, {"A": ["a"], "B": ["b"]}, {"a": 0, "b": 0}, {"a": 15.0, "b": 5.0})
+    y = 0.5 + 1 / 6
+    assert r.cycle_s == pytest.approx(round((1.5 * 10 + 5) / (1 - y), 1))
+    assert r.green_s["A"] / r.green_s["B"] == pytest.approx(3.0, rel=0.02)
+    assert r.method == "webster"
+    # a standing queue raises the critical ratio of its phase
+    r2 = recommend(cfg, {"A": ["a"], "B": ["b"]}, {"a": 0, "b": 10}, {"a": 15.0, "b": 5.0})
+    assert r2.flow_ratio["B"] > r.flow_ratio["B"]

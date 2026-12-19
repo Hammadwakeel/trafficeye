@@ -44,7 +44,7 @@ class TrafficAnalytics:
         calibrated = self.cal is not None
         self.to_plane = self.cal.to_world if self.cal else (lambda p: p)
         self.speed = SpeedEstimator(self.cal, cfg.speed.window_s, cfg.speed.min_span_s, cfg.speed.max_kmh,
-                                    cfg.speed.smoothing)
+                                    cfg.speed.smoothing, cfg.speed.method, cfg.speed.accel_std, cfg.speed.meas_std)
         self.lanes = LaneCounter(cfg.lanes, flow_window_s=cfg.recommend.flow_window_s)
         self.signals = SignalController(cfg.signals, run_dir)
         self.red_rule = RedLightRule(cfg.rules.red_light, cfg.lanes, self.to_plane, calibrated)
@@ -130,6 +130,7 @@ class TrafficAnalytics:
             "class_totals": dict(self.class_totals),
             "rule_totals": dict(self.rule_totals),
             "queues": {k: {"vehicles": v.vehicles, "length_m": v.length_m} for k, v in self.queues.current.items()},
+            "occupancy_pct": {k: round(100 * v, 1) for k, v in self.queues.occupancy.items()},
             "flow_per_min": {ln.name: round(self.lanes.flow_per_min(ln.name, self.t), 1) for ln in self.lanes.lanes},
             "signals": dict(self.signals.state),
             "signal_mode": self.signals.mode,
@@ -138,5 +139,5 @@ class TrafficAnalytics:
                              "p85_kmh": round(float(np.percentile(speeds, 85)), 1)} if speeds else {"n": 0}),
             "recommendation": (None if rec is None else
                                {"green_s": rec.green_s, "demand": rec.demand, "cycle_s": rec.cycle_s,
-                                "note": rec.note}),
+                                "flow_ratio": rec.flow_ratio, "method": rec.method, "note": rec.note}),
         }

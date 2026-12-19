@@ -30,6 +30,7 @@ SOURCES = {
     "drive": f"https://drive.usercontent.google.com/download?id={DRIVE_ID}&export=download&confirm=t",
     # public Hugging Face mirror of the training set (abhineet123/ua_detrac), served by a CDN
     "hf": "https://huggingface.co/datasets/abhineet123/ua_detrac/resolve/main/ua_detrac_training_set.zip",
+    "hf-test": "https://huggingface.co/datasets/abhineet123/ua_detrac/resolve/main/ua_detrac_test_set.zip",
 }
 BLOCK = 4 << 20
 

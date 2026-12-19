@@ -106,3 +106,12 @@ def test_queue_and_recommendation(base_raw) -> None:
     assert rec is not None
     assert rec.green_s["A"] > rec.green_s["B"]
     assert rec.green_s["B"] >= base_raw.get("recommend", {}).get("min_green_s", 10.0)
+
+
+def test_lane_time_occupancy(base_raw) -> None:
+    base_raw["queue"] = {"occupancy_window_s": 10.0}
+    an = TrafficAnalytics(parse_config(base_raw))
+    for i in range(100):  # 10 s: a vehicle present during the first 4 s only
+        trs = [box_at(1, 200, 250)] if i < 40 else []
+        an.update(i * 0.1, trs)
+    assert abs(an.queues.occupancy["L1"] - 0.4) < 0.02

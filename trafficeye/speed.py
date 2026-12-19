@@ -101,11 +101,48 @@ def fit_velocity(samples: Sequence[tuple[float, float, float]]) -> tuple[float, 
     return (float((tc * (x - x.mean())).sum() / den), float((tc * (y - y.mean())).sum() / den))
 
 
+class KalmanCV:
+    """Constant-velocity Kalman filter on the road plane, state [x, y, vx, vy]."""
+
+    def __init__(self, t: float, x: float, y: float, accel_std: float, meas_std: float) -> None:
+        self.t = t
+        self.s = np.array([x, y, 0.0, 0.0])
+        self.P = np.diag([meas_std ** 2, meas_std ** 2, 100.0, 100.0])
+        self.q = accel_std ** 2
+        self.R = np.eye(2) * meas_std ** 2
+        self.H = np.array([[1.0, 0, 0, 0], [0, 1.0, 0, 0]])
+
+    def update(self, t: float, x: float, y: float) -> None:
+        dt = max(t - self.t, 1e-3)
+        self.t = t
+        f = np.array([[1, 0, dt, 0], [0, 1, 0, dt], [0, 0, 1, 0], [0, 0, 0, 1.0]])
+        g = np.array([[dt * dt / 2, 0], [0, dt * dt / 2], [dt, 0], [0, dt]])
+        self.s = f @ self.s
+        self.P = f @ self.P @ f.T + g @ g.T * self.q
+        innov = np.array([x, y]) - self.H @ self.s
+        sm = self.H @ self.P @ self.H.T + self.R
+        k = self.P @ self.H.T @ np.linalg.inv(sm)
+        self.s = self.s + k @ innov
+        self.P = (np.eye(4) - k @ self.H) @ self.P
+
+    @property
+    def velocity(self) -> tuple[float, float]:
+        return (float(self.s[2]), float(self.s[3]))
+
+
 class SpeedEstimator:
-    """Per-track speed in km/h from timestamped anchor positions."""
+    """Per-track speed in km/h from timestamped anchor positions (Kalman filter or windowed LS fit)."""
 
     def __init__(self, calibration: Calibration | None, window_s: float = 1.0, min_span_s: float = 0.4,
-                 max_kmh: float = 250.0, smoothing: float = 0.5) -> None:
+                 max_kmh: float = 250.0, smoothing: float = 0.5, method: str = "window",
+                 accel_std: float = 3.0, meas_std: float = 0.5) -> None:
+        if method not in ("window", "kalman"):
+            raise ValueError("speed method must be 'window' or 'kalman'")
+        self.method = method
+        self.accel_std = accel_std
+        self.meas_std = meas_std
+        self._kf: dict[int, KalmanCV] = {}
+        self._t0: dict[int, float] = {}
         self.cal = calibration
         self.window_s = window_s
         self.min_span_s = min_span_s
@@ -129,6 +166,8 @@ class SpeedEstimator:
             x, y = self.cal.to_world(anchor) if self.cal else anchor
         except ValueError:
             return self._kmh.get(track_id)
+        if self.method == "kalman":
+            return self._update_kalman(track_id, t, x, y)
         hist = self._hist.setdefault(track_id, deque())
         hist.append((t, x, y))
         while hist and t - hist[0][0] > self.window_s:
@@ -148,6 +187,26 @@ class SpeedEstimator:
         self._kmh[track_id] = kmh
         return kmh
 
+    def _update_kalman(self, track_id: int, t: float, x: float, y: float) -> float | None:
+        kf = self._kf.get(track_id)
+        if kf is None:
+            self._kf[track_id] = KalmanCV(t, x, y, self.accel_std, self.meas_std)
+            self._t0[track_id] = t
+            return None
+        prev = self._kmh.get(track_id)
+        kf.update(t, x, y)
+        if t - self._t0[track_id] < self.min_span_s:
+            return prev
+        vx, vy = kf.velocity
+        self._vel[track_id] = (vx, vy)
+        if self.cal is None:
+            return None
+        kmh = math.hypot(vx, vy) * 3.6
+        if kmh > self.max_kmh:
+            return prev
+        self._kmh[track_id] = kmh
+        return kmh
+
     def speed_kmh(self, track_id: int) -> float | None:
         return self._kmh.get(track_id)
 
@@ -159,3 +218,5 @@ class SpeedEstimator:
         self._hist.pop(track_id, None)
         self._kmh.pop(track_id, None)
         self._vel.pop(track_id, None)
+        self._kf.pop(track_id, None)
+        self._t0.pop(track_id, None)
