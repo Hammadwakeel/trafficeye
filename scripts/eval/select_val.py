@@ -6,10 +6,12 @@ mot_<run>.json) and writes results/raw/val/selection.json: for each model (coco,
 with the best validation count accuracy (ties broken by HOTA).
 
   for r in runs/detrac_val/*; do  # evaluate every validation run first
-    python scripts/eval/eval_counting.py --gt results/raw/counting/gt_val --runs $r --engine $(basename $r)         --out results/raw/val
+    python scripts/eval/eval_counting.py --gt results/raw/counting/gt_val --runs $r --engine $(basename $r) \
+        --out results/raw/val
     python scripts/eval/ablate_counting.py --runs $r --name $(basename $r) --gt results/raw/counting/gt_val \
         --configs configs/detrac_val --out results/raw/val
-    .venv-eval/Scripts/python scripts/eval/eval_mot.py --runs $r --name $(basename $r)         --gt-json results/raw/counting/gt_val --out results/raw/val
+    .venv-eval/Scripts/python scripts/eval/eval_mot.py --runs $r --name $(basename $r) \
+        --gt-json results/raw/counting/gt_val --out results/raw/val
   done
   python scripts/eval/select_val.py
 """
