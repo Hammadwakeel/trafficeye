@@ -1,0 +1,50 @@
+# Signalised junction approach in London at road level (Pexels 5030848, George Morina, Pexels License).
+# Input: the clip transcoded to 1920x1080 H.264 (scripts/make_inputs.sh). The near-side signal head
+# (left) is read by colour detection; the left half of the road approaches the stop line (moves up the
+# image), the right half carries traffic towards the camera. No speed calibration: there is no marking
+# of known length that can be measured reliably from this low viewpoint, so speeds are not reported.
+source:
+  uri: media_in/junction_london_1080p.mp4
+  name: junction-london
+model:
+  weights: models/yolo11n_fp16.engine
+  imgsz: 640
+  conf: 0.25
+  classes: [car, bus, truck, motorcycle, bicycle, person]
+lanes:
+  - name: approach
+    polygon: [[0, 548], [900, 538], [900, 1080], [0, 1080]]
+    direction: [[450, 1000], [450, 560]]
+    count_line: [[0, 700], [900, 690]]
+    stop_line: [[0, 560], [900, 548]]
+    signal_group: main
+    phase: approach
+  - name: opposite
+    polygon: [[900, 538], [1920, 538], [1920, 1080], [900, 1080]]
+    direction: [[1500, 560], [1500, 1000]]
+    count_line: [[900, 650], [1920, 650]]
+    phase: opposite
+signals:
+  mode: color
+  groups:
+    main:
+      roi: [322, 230, 370, 358]   # near-side signal head (red/amber/green lamps)
+  color: {min_value: 150, min_saturation: 90, min_fraction: 0.01, persist_frames: 3}
+queue:
+  stop_px_per_s: 12
+  min_stopped_s: 1.0
+rules:
+  red_light: {enabled: true, grace_s: 0.0, confirm_frames: 3, min_past_px: 12}
+  wrong_way: {enabled: true, min_duration_s: 1.0, min_distance_px: 60}
+recommend:
+  enabled: true
+  cycle_s: 90
+  lost_time_s: 12
+  min_green_s: 10
+  max_green_s: 60
+  phases: {approach: [approach], opposite: [opposite]}
+output:
+  dir: runs/junction_london
+  save_video: true
+  snapshots: true
+  state_every_s: 0.5

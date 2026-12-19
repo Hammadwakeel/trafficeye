@@ -106,6 +106,7 @@ class Pipeline:
                 tracks = tracker.track(fr.image)
                 t1 = time.perf_counter()
                 res = self.analytics.update(fr.t, tracks, fr.image)
+                tracks = res.tracks
                 for ev in res.counts:
                     self.events.write({"t": round(ev.t, 3), "frame": fr.index, "type": "count", "lane": ev.lane,
                                        "track_id": ev.track_id, "cls": ev.cls, "direction": ev.direction,

@@ -1,0 +1,66 @@
+# Elevated fixed camera over a UK dual carriageway (Pexels 2103099, Mike Bird, Pexels License).
+# Input: the clip transcoded to 1920x1080 H.264 (scripts/make_inputs.sh). Coordinates are pixels of
+# that 1920x1080 frame. Vehicles on the near carriageway approach the camera (move down the image).
+source:
+  uri: media_in/highway_uk_1080p.mp4
+  name: highway-uk
+model:
+  weights: models/yolo11n_fp16.engine
+  imgsz: 640
+  conf: 0.25
+  classes: [car, bus, truck, motorcycle, bicycle, person]
+lanes:
+  - name: in-L1          # near carriageway, left lane (towards camera)
+    polygon: [[679, 380], [966, 380], [948, 1080], [265, 1080]]
+    direction: [[820, 420], [610, 1050]]
+    count_line: [[430, 760], [954, 760]]
+    phase: inbound
+  - name: in-L2          # near carriageway, right lane (towards camera)
+    polygon: [[966, 380], [1242, 380], [1642, 1080], [948, 1080]]
+    direction: [[1100, 420], [1300, 1050]]
+    count_line: [[954, 760], [1490, 760]]
+    phase: inbound
+  - name: out            # far carriageway (away from camera, both lanes)
+    polygon: [[0, 300], [500, 262], [600, 318], [0, 680]]
+    direction: [[150, 560], [520, 300]]
+    count_line: [[300, 270], [300, 500]]
+    phase: outbound
+calibration:
+  note: >-
+    Road plane from the lane markings. Longitudinal: UK lane line diagram 1005.1 (roads over 40 mph)
+    is a 2 m mark + 7 m gap (Traffic Signs Manual ch. 5, 2018, table 7-3), so successive dash starts
+    are 9 m apart; the dash starts (far end of each dash) were located on a 60-frame median background
+    at y = 1019, 954, 897, 845, 800, 759, 725, 692, 661, 633, 608, 586, 566. Lateral: lane width assumed
+    3.65 m (standard UK trunk-road lane; not measured). Edge-line x positions are linear fits over rows.
+  # left/right edge lines (robust line fits over the median background) at the rows of dash starts
+  # 0, 3, 7 and 10; least-squares homography over the 8 points
+  image_points: [[299.2, 1019], [1620.5, 1019], [402.1, 845], [1517.5, 845],
+                 [492.6, 692], [1426.8, 692], [542.3, 608], [1377.0, 608]]
+  world_points: [[-3.65, 0], [3.65, 0], [-3.65, 27], [3.65, 27],
+                 [-3.65, 63], [3.65, 63], [-3.65, 90], [3.65, 90]]
+  checks:   # held out from the fit: dash starts on the centre lane line
+    - {a: [951, 1019], b: [945, 954], distance_m: 9, note: "dash 0 -> 1 (near)"}
+    - {a: [951, 1019], b: [955, 759], distance_m: 45, note: "dash 0 -> 5"}
+    - {a: [945, 800], b: [962, 633], distance_m: 45, note: "dash 4 -> 9"}
+    - {a: [954, 760], b: [962, 633], distance_m: 36, note: "dash 5 -> 9 (around the count line)"}
+    - {a: [951, 1019], b: [967, 566], distance_m: 108, note: "dash 0 -> 12 (far, beyond the fitted rows)"}
+    - {a: [299.2, 1019], b: [1620.5, 1019], distance_m: 7.3, note: "carriageway width (in fit; assumed 2 x 3.65 m)"}
+speed:
+  window_s: 1.0
+  min_span_s: 0.5
+  smoothing: 0.5
+queue:
+  stop_speed_kmh: 5
+  min_stopped_s: 1.0
+signals:
+  mode: none
+rules:
+  red_light: {enabled: false}
+  wrong_way: {enabled: true, min_duration_s: 1.0, min_distance_m: 3.0}
+recommend:
+  enabled: false
+output:
+  dir: runs/highway_uk
+  save_video: true
+  snapshots: true
+  state_every_s: 0.5

@@ -1,0 +1,31 @@
+# Template for a live camera. Replace the placeholder URL (credentials belong in the environment or a
+# secrets store, never in this file) and redraw lanes/lines on a frame of your camera.
+source:
+  uri: rtsp://192.0.2.10:554/stream1     # placeholder address (TEST-NET-1)
+  name: junction-cam-01
+  resize_width: 1920
+  reconnect: {max_retries: 0, backoff_s: 2, max_backoff_s: 30}   # 0 = retry forever
+model:
+  weights: models/yolo11n_fp16.engine
+  imgsz: 640
+  conf: 0.25
+lanes:
+  - name: northbound
+    polygon: [[600, 400], [960, 400], [960, 1080], [200, 1080]]
+    direction: [[780, 1040], [780, 420]]
+    count_line: [[300, 800], [960, 800]]
+    stop_line: [[520, 520], [960, 520]]
+    signal_group: ns
+ignore_zones:
+  - [[0, 0], [1920, 0], [1920, 300], [0, 300]]   # sky / far background
+signals:
+  mode: manual          # set by the controller integration via POST /api/signal
+  groups:
+    ns: {initial: unknown}
+calibration:
+  image_points: [[300, 1000], [900, 1000], [560, 500], [900, 500]]
+  world_points: [[0, 0], [7.0, 0], [0, 40], [7.0, 40]]
+output:
+  dir: runs/junction-cam-01
+  save_video: false
+  snapshots: true

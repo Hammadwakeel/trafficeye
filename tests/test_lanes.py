@@ -86,3 +86,14 @@ def test_flow_per_min(base_raw) -> None:
             t += 1.0
     # 6 vehicles within 12 s -> 30 veh/min
     assert abs(lc.flow_per_min("L1", t) - 6 * 60 / t) < 1e-9
+
+
+def test_ignore_zone_drops_tracks(base_raw) -> None:
+    from trafficeye.analytics import TrafficAnalytics
+
+    base_raw["ignore_zones"] = [[[150, 300], [250, 300], [250, 500], [150, 500]]]
+    an = TrafficAnalytics(parse_config(base_raw))
+    for i, y in enumerate(range(340, 470, 10)):
+        res = an.update(i * 0.1, [box_at(1, 200, y, "car")])
+    assert an.lanes.totals()["L1"]["forward"] == {}
+    assert res.tracks == []

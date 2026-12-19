@@ -13,6 +13,7 @@ from typing import Any
 import numpy as np
 
 from .config import TrafficConfig
+from .geometry import point_in_polygon
 from .lanes import CountEvent, LaneCounter
 from .queueing import QueueMonitor
 from .recommend import Recommendation, phase_map, recommend
@@ -32,6 +33,7 @@ class FrameResult:
     speeds: dict[int, float] = field(default_factory=dict)
     lane_of: dict[int, str | None] = field(default_factory=dict)
     signals: dict[str, str] = field(default_factory=dict)
+    tracks: list[Track] = field(default_factory=list)  # tracks after ignore-zone filtering
 
 
 class TrafficAnalytics:
@@ -63,7 +65,10 @@ class TrafficAnalytics:
 
     def update(self, t: float, tracks: list[Track], frame_bgr: np.ndarray | None = None) -> FrameResult:
         self.t = t
+        if self.cfg.ignore_zones:
+            tracks = [tr for tr in tracks if not any(point_in_polygon(tr.anchor, z) for z in self.cfg.ignore_zones)]
         res = FrameResult(t)
+        res.tracks = tracks
         res.signals = self.signals.update(t, frame_bgr)
         pos: dict[int, Point] = {}
         vel: dict[int, tuple[float, float] | None] = {}

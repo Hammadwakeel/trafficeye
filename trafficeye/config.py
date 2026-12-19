@@ -204,6 +204,7 @@ class TrafficConfig:
     source: SourceConfig
     model: ModelConfig = field(default_factory=ModelConfig)
     lanes: list[LaneConfig] = field(default_factory=list)
+    ignore_zones: list[list[Point]] = field(default_factory=list)  # tracks whose anchor is inside are dropped
     calibration: CalibrationConfig | None = None
     speed: SpeedConfig = field(default_factory=SpeedConfig)
     queue: QueueConfig = field(default_factory=QueueConfig)
@@ -327,8 +328,10 @@ def parse_config(raw: dict[str, Any]) -> TrafficConfig:
             if n not in names:
                 raise ConfigError(f"recommend.phases.{ph}: unknown lane {n!r}")
 
+    zones = [_pts(z, f"ignore_zones[{i}]", min_n=3) for i, z in enumerate(raw.get("ignore_zones") or [])]
+
     return TrafficConfig(
-        source=source, model=model, lanes=lanes, calibration=calibration,
+        source=source, model=model, lanes=lanes, ignore_zones=zones, calibration=calibration,
         speed=_fill(SpeedConfig, raw.get("speed"), "speed"),
         queue=_fill(QueueConfig, raw.get("queue"), "queue"),
         signals=signals, rules=rules, recommend=recommend,
