@@ -112,7 +112,7 @@ def write(img, boxes, img_path: Path, agnostic: bool) -> None:
         lines.append(f"{0 if agnostic else c} {(x1 + x2) / 2 / w:.6f} {(y1 + y2) / 2 / h:.6f} "
                      f"{(x2 - x1) / w:.6f} {(y2 - y1) / h:.6f}")
     img_path.parent.parent.parent.joinpath("labels", img_path.parent.name).mkdir(parents=True, exist_ok=True)
-    lab = Path(str(img_path).replace("/images/", "/labels/")).with_suffix(".txt")
+    lab = img_path.parent.parent.parent / "labels" / img_path.parent.name / f"{img_path.stem}.txt"  # OS-independent
     lab.write_text("\n".join(lines) + ("\n" if lines else ""))
 
 
