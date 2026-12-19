@@ -115,10 +115,13 @@ class WrongWayRule:
         self.min_speed = 1.0 if calibrated else 15.0  # m/s or px/s: ignore near-stationary jitter
         self.classes = set(cfg.classes)
         self.dir: dict[str, Point] = {}
+        self.img_dir: dict[str, Point] = {}
         for ln in lanes:
+            ia, ib = ln.direction
+            self.img_dir[ln.name] = normalize((ib[0] - ia[0], ib[1] - ia[1]))
             a, b = to_plane(ln.direction[0]), to_plane(ln.direction[1])
             self.dir[ln.name] = normalize((b[0] - a[0], b[1] - a[1]))
-        self._since: dict[int, tuple[float, Point]] = {}
+        self._since: dict[int, tuple[float, Point, Point, Point]] = {}
         self._fired: set[int] = set()
 
     def update(self, t: float, tracks: list[Track], lane_of: dict[int, str], pos: dict[int, Point],
@@ -141,12 +144,21 @@ class WrongWayRule:
                 self._since.pop(tid, None)
                 continue
             if tid not in self._since:
-                self._since[tid] = (t, pos[tid])
+                self._since[tid] = (t, pos[tid], tr.center, tr.anchor)
                 continue
-            t0, p0 = self._since[tid]
+            t0, p0, c0, a0 = self._since[tid]
             p1 = pos[tid]
             back = -((p1[0] - p0[0]) * d[0] + (p1[1] - p0[1]) * d[1])  # travel against the lane direction
-            if t - t0 >= self.cfg.min_duration_s and back >= self.min_dist:
+            # occlusion guard: a box whose bottom edge jumps (partial occlusion, box growth) fakes backward
+            # motion of the anchor (the centre then moves only about half as far). Require rigid motion: the
+            # box centre moves against the lane by >= 75% of the anchor's image displacement and by >= half
+            # a box height.
+            idr = self.img_dir[lane]
+            c1, a1 = tr.center, tr.anchor
+            back_c = -((c1[0] - c0[0]) * idr[0] + (c1[1] - c0[1]) * idr[1])
+            back_a = -((a1[0] - a0[0]) * idr[0] + (a1[1] - a0[1]) * idr[1])
+            rigid = back_c >= 0.75 * back_a and back_c >= 0.5 * (tr.y2 - tr.y1)
+            if t - t0 >= self.cfg.min_duration_s and back >= self.min_dist and rigid:
                 self._fired.add(tid)
                 out.append(RuleEvent(t, "wrong_way", lane, tid, tr.cls,
                                      {"cos": round(cos, 3), "distance": round(back, 2),

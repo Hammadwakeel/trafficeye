@@ -45,10 +45,14 @@ counting)
   done ;;
 bench)
   # idle baseline (nothing of ours running)
-  power_start results/raw/power/idle.log; sleep 30; power_stop results/raw/power/idle.log
+  if [ ! -s results/raw/power/idle.log ] || [ "$(wc -l < results/raw/power/idle.log)" -gt 200 ]; then
+    rm -f results/raw/power/idle.log
+    power_start results/raw/power/idle.log; sleep 30; power_stop results/raw/power/idle.log
+  fi
   for e in $ENGINES; do
     for mode in headless full; do
       tag="${e}_${mode}"
+      [ -f "results/raw/bench/$tag/summary.json" ] && continue
       flags="--headless"; [ "$mode" = full ] && flags=""
       power_start "results/raw/power/$tag.log"
       dr trafficeye --log-level WARNING run --config configs/highway_uk.yaml --weights "models/$e.engine" \
@@ -59,11 +63,14 @@ bench)
     done
     # two concurrent streams (two pipeline processes sharing the GPU), headless
     tag="${e}_2streams"
+    [ -f "results/raw/bench/$tag/s2/summary.json" ] && continue
     power_start "results/raw/power/$tag.log"
+    pids=""
     for k in 1 2; do
       dr trafficeye --log-level WARNING run --config configs/highway_uk.yaml --weights "models/$e.engine"          --output-dir "runs/bench/$tag/s$k" --headless > /dev/null &
+      pids="$pids $!"
     done
-    wait
+    wait $pids   # only the two streams (a bare `wait` would also wait for tegrastats)
     power_stop "results/raw/power/$tag.log"
     for k in 1 2; do
       mkdir -p "results/raw/bench/$tag/s$k"

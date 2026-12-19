@@ -112,6 +112,7 @@ class SpeedConfig:
     method: str = "kalman"  # kalman (constant-velocity Kalman filter in metres) | window (LS fit)
     accel_std: float = 3.0  # Kalman process noise: acceleration std, m/s^2 (px/s^2 if uncalibrated)
     meas_std: float = 0.5  # Kalman measurement noise: position std, m (px if uncalibrated)
+    zone: list[Point] | None = None  # image polygon where speeds are trusted; default: hull of calibration points
     window_s: float = 1.0
     min_span_s: float = 0.4
     max_kmh: float = 250.0

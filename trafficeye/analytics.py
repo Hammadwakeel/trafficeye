@@ -13,7 +13,7 @@ from typing import Any
 import numpy as np
 
 from .config import TrafficConfig
-from .geometry import point_in_polygon
+from .geometry import convex_hull, point_in_polygon, scale_polygon
 from .lanes import CountEvent, LaneCounter
 from .queueing import QueueMonitor
 from .recommend import Recommendation, phase_map, recommend
@@ -51,6 +51,10 @@ class TrafficAnalytics:
         self.wrong_rule = WrongWayRule(cfg.rules.wrong_way, cfg.lanes, self.to_plane, calibrated)
         self.queues = QueueMonitor(cfg.queue, cfg.lanes, self.to_plane, calibrated)
         self.phases = phase_map(cfg.recommend, cfg.lanes)
+        # speeds (and the metric wrong-way / queue logic) only where the calibration is trustworthy
+        self.speed_zone = None
+        if self.cal is not None:
+            self.speed_zone = cfg.speed.zone or scale_polygon(convex_hull(cfg.calibration.image_points), 1.1)
         self.speed_hist = [0] * len(SPEED_BINS)
         self.speed_samples: list[float] = []
         self.class_totals: dict[str, int] = defaultdict(int)
@@ -74,6 +78,9 @@ class TrafficAnalytics:
         vel: dict[int, tuple[float, float] | None] = {}
         for tr in tracks:
             self._last_seen[tr.track_id] = t
+            if self.speed_zone is not None and not point_in_polygon(tr.anchor, self.speed_zone):
+                self.speed.forget(tr.track_id)  # restart the filter when it (re-)enters the zone
+                continue
             kmh = self.speed.update(tr.track_id, t, tr.anchor)
             if kmh is not None:
                 res.speeds[tr.track_id] = kmh

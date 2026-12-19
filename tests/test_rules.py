@@ -115,3 +115,25 @@ def test_lane_time_occupancy(base_raw) -> None:
         trs = [box_at(1, 200, 250)] if i < 40 else []
         an.update(i * 0.1, trs)
     assert abs(an.queues.occupancy["L1"] - 0.4) < 0.02
+
+
+def test_wrong_way_occlusion_guard(base_raw) -> None:
+    """Bottom edge creeps up (box shrinks from below, e.g. occlusion) while the centre stays: no event."""
+    from trafficeye.types import Track
+
+    base_raw["rules"] = {"wrong_way": {"min_duration_s": 0.5, "min_distance_px": 20}}
+    an = TrafficAnalytics(parse_config(base_raw))
+    ev = []
+    for i in range(30):
+        y2 = 400 - 4 * i
+        ev += an.update(i * 0.1, [Track(9, 180, 200, 220, y2, "truck")]).rule_events
+    assert [e for e in ev if e.type == "wrong_way"] == []
+
+
+def test_speed_zone_limits_speed_estimates(base_raw) -> None:
+    base_raw["calibration"] = {"image_points": [[100, 300], [300, 300], [300, 500], [100, 500]],
+                               "world_points": [[0, 0], [10, 0], [10, 10], [0, 10]]}
+    an = TrafficAnalytics(parse_config(base_raw))
+    for i in range(20):  # far outside the calibrated area (y < 280)
+        res = an.update(i * 0.1, [box_at(1, 200, 50 + 5 * i)])
+    assert res.speeds == {}
