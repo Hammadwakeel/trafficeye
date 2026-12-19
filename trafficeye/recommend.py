@@ -9,7 +9,8 @@ Paper 39): per lane the demand flow is ``q = arrivals (veh/h, from the count lin
 max_cycle_s when Y >= 0.9, i.e. near saturation), effective green ``C0 - L`` split in proportion to
 ``y_i``, then clamped to [min_green_s, max_green_s].
 
-Method ``proportional``: each phase's demand is ``weight_queue * queued vehicles + weight_flow * flow (veh/min)`` summed over
+Method ``proportional``: each phase's demand is ``weight_queue * queued vehicles
++ weight_flow * flow (veh/min)`` summed over
 its lanes. The effective green ``cycle_s - lost_time_s`` is shared in proportion to demand
 (the proportional rule behind Webster's split), then clamped to ``[min_green_s, max_green_s]`` with
 the remainder re-shared among unclamped phases. With no demand at all the split is equal.

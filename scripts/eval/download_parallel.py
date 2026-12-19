@@ -40,7 +40,8 @@ def main() -> None:
         s, e = i * CHUNK, min(n, (i + 1) * CHUNK) - 1
         for attempt in range(10):
             try:
-                req = urllib.request.Request(a.url, headers={"Range": f"bytes={s}-{e}", "User-Agent": "trafficeye-fetch"})
+                hdr = {"Range": f"bytes={s}-{e}", "User-Agent": "trafficeye-fetch"}
+                req = urllib.request.Request(a.url, headers=hdr)
                 with urllib.request.urlopen(req, timeout=300) as r:
                     data = r.read()
                 if len(data) != e - s + 1:
