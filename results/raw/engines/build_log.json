@@ -1,0 +1,62 @@
+{
+  "yolo11n_fp16.engine": {
+    "file": "models/yolo11n_fp16.engine",
+    "onnx": "models/yolo11n.onnx",
+    "precision": "fp16",
+    "static_shape": [
+      1,
+      3,
+      640,
+      640
+    ],
+    "tensorrt": "8.6.2",
+    "calibration_images": 0,
+    "build_s": 639.3,
+    "size_mb": 9.38
+  },
+  "yolo11n_int8.engine": {
+    "file": "models/yolo11n_int8.engine",
+    "onnx": "models/yolo11n.onnx",
+    "precision": "int8",
+    "static_shape": [
+      1,
+      3,
+      640,
+      640
+    ],
+    "tensorrt": "8.6.2",
+    "calibration_images": 300,
+    "build_s": 1234.1,
+    "size_mb": 6.65
+  },
+  "yolo11s_fp16.engine": {
+    "file": "models/yolo11s_fp16.engine",
+    "onnx": "models/yolo11s.onnx",
+    "precision": "fp16",
+    "static_shape": [
+      1,
+      3,
+      640,
+      640
+    ],
+    "tensorrt": "8.6.2",
+    "calibration_images": 0,
+    "build_s": 720.3,
+    "size_mb": 22.67
+  },
+  "yolo11s_int8.engine": {
+    "file": "models/yolo11s_int8.engine",
+    "onnx": "models/yolo11s.onnx",
+    "precision": "int8",
+    "static_shape": [
+      1,
+      3,
+      640,
+      640
+    ],
+    "tensorrt": "8.6.2",
+    "calibration_images": 300,
+    "build_s": 1324.8,
+    "size_mb": 14.1
+  }
+}

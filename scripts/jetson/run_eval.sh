@@ -11,15 +11,13 @@ dr() {  # docker run with the repo mounted; first arg = entrypoint
   local ep=$1; shift
   sudo -n docker run --rm --runtime nvidia --ipc host -v "$PWD":/app -w /app --entrypoint "$ep" "$IMG" "$@"
 }
-power_start() {  # $1 = log file; tegrastats runs on the host (500 ms period)
-  sudo -n tegrastats --interval 500 --logfile "$1" &
-  TPID=$!
+power_start() {  # $1 = log file; tegrastats runs on the host (500 ms period), detached from this shell
+  sudo -n tegrastats --interval 500 --logfile "$1" > /dev/null 2>&1 &
   sleep 1
 }
-power_stop() {
-  sudo -n kill "$TPID" 2>/dev/null || true
-  wait "$TPID" 2>/dev/null || true
+power_stop() {  # kill tegrastats itself (killing the sudo wrapper does not forward the signal)
   sudo -n pkill -f "tegrastats --interval 500 --logfile $1" 2>/dev/null || true
+  sleep 1
   sudo -n chown "$(id -u):$(id -g)" "$1" 2>/dev/null || true
 }
 mkdir -p results/raw/{engines,map,counting,bench,power,demo} runs
@@ -58,6 +56,18 @@ bench)
       power_stop "results/raw/power/$tag.log"
       mkdir -p "results/raw/bench/$tag"
       cp "runs/bench/$tag/summary.json" "runs/bench/$tag/timings.csv" "results/raw/bench/$tag/"
+    done
+    # two concurrent streams (two pipeline processes sharing the GPU), headless
+    tag="${e}_2streams"
+    power_start "results/raw/power/$tag.log"
+    for k in 1 2; do
+      dr trafficeye --log-level WARNING run --config configs/highway_uk.yaml --weights "models/$e.engine"          --output-dir "runs/bench/$tag/s$k" --headless > /dev/null &
+    done
+    wait
+    power_stop "results/raw/power/$tag.log"
+    for k in 1 2; do
+      mkdir -p "results/raw/bench/$tag/s$k"
+      cp "runs/bench/$tag/s$k/summary.json" "runs/bench/$tag/s$k/timings.csv" "results/raw/bench/$tag/s$k/"
     done
   done ;;
 demo)

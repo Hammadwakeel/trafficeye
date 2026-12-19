@@ -1,0 +1,8 @@
+NV Power Mode: 15W
+0
+# R36 (release), REVISION: 3.0, GCID: 36106755, BOARD: generic, EABI: aarch64, DATE: Thu Apr 25 03:14:05 UTC 2024
+# KERNEL_VARIANT: oot
+TARGET_USERSPACE_LIB_DIR=nvidia
+TARGET_USERSPACE_LIB_DIR_PATH=usr/lib/aarch64-linux-gnu/nvidia
+5.15.136-tegra
+sha256:aa9fe8165989ac5fa1c825d8bac458489812b82a10c62516fe7e894c2b504f0e

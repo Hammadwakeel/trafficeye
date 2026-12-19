@@ -1,0 +1,93 @@
+{
+  "engine": "yolo11s_fp16",
+  "sequences": [
+    {
+      "sequence": "MVI_20035",
+      "weather": "sunny",
+      "line_y": 304,
+      "frames": 800,
+      "gt": {
+        "down": 32,
+        "up": 24
+      },
+      "pred": {
+        "down": 31,
+        "up": 24
+      },
+      "gt_total": 56,
+      "pred_total": 55,
+      "abs_err_total": 1,
+      "abs_err_directional": 1,
+      "err_pct_total": -1.8
+    },
+    {
+      "sequence": "MVI_39821",
+      "weather": "night",
+      "line_y": 244,
+      "frames": 880,
+      "gt": {
+        "down": 19,
+        "up": 13
+      },
+      "pred": {
+        "down": 20,
+        "up": 14
+      },
+      "gt_total": 32,
+      "pred_total": 34,
+      "abs_err_total": 2,
+      "abs_err_directional": 2,
+      "err_pct_total": 6.2
+    },
+    {
+      "sequence": "MVI_40201",
+      "weather": "cloudy",
+      "line_y": 189,
+      "frames": 925,
+      "gt": {
+        "down": 62,
+        "up": 46
+      },
+      "pred": {
+        "down": 62,
+        "up": 46
+      },
+      "gt_total": 108,
+      "pred_total": 108,
+      "abs_err_total": 0,
+      "abs_err_directional": 0,
+      "err_pct_total": 0.0
+    },
+    {
+      "sequence": "MVI_63544",
+      "weather": "rainy",
+      "line_y": 294,
+      "frames": 891,
+      "gt": {
+        "down": 11,
+        "up": 4
+      },
+      "pred": {
+        "down": 11,
+        "up": 5
+      },
+      "gt_total": 15,
+      "pred_total": 16,
+      "abs_err_total": 1,
+      "abs_err_directional": 1,
+      "err_pct_total": 6.7
+    }
+  ],
+  "pooled": {
+    "gt_total": 211,
+    "pred_total": 213,
+    "wape_total_pct": 1.9,
+    "wape_directional_pct": 1.9,
+    "count_accuracy_pct": 98.1
+  },
+  "definitions": {
+    "wape_total_pct": "sum |pred - gt| over sequences (both directions pooled) / sum gt",
+    "wape_directional_pct": "sum over sequences and directions |pred - gt| / sum gt",
+    "count_accuracy_pct": "100 - wape_directional_pct"
+  }
+}
