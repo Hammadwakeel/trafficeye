@@ -24,6 +24,7 @@ def main() -> None:
     ap.add_argument("--name", required=True)
     ap.add_argument("--work", default="data/detrac_mot/trackers")
     ap.add_argument("--out", default="results/raw/tracking")
+    ap.add_argument("--gt-json", default="results/raw/counting/gt_test", help="per-sequence weather attributes")
     a = ap.parse_args()
     import trackeval
 
@@ -55,19 +56,30 @@ def main() -> None:
     res, _ = ev.evaluate([ds], metrics)
     r = res["MotChallenge2DBox"][a.name]
 
-    def pick(d: dict) -> dict:
-        c = d["pedestrian"]
+    def pick(c: dict) -> dict:
         h = c["HOTA"]
         return {"HOTA": round(float(h["HOTA"].mean()) * 100, 2), "DetA": round(float(h["DetA"].mean()) * 100, 2),
                 "AssA": round(float(h["AssA"].mean()) * 100, 2), "MOTA": round(float(c["CLEAR"]["MOTA"]) * 100, 2),
                 "IDF1": round(float(c["Identity"]["IDF1"]) * 100, 2), "IDSW": int(c["CLEAR"]["IDSW"]),
                 "FP": int(c["CLEAR"]["CLR_FP"]), "FN": int(c["CLEAR"]["CLR_FN"])}
 
-    out = {"name": a.name, "sequences": len(seqs), "combined": pick(r["COMBINED_SEQ"]),
-           "per_sequence": {s: pick(r[s]) for s in seqs}}
+    def combine(subset: list[str]) -> dict:  # TrackEval's own sequence combination, on a subset
+        return pick({m.get_name(): m.combine_sequences({s: r[s]["pedestrian"][m.get_name()] for s in subset})
+                     for m in metrics})
+
+    weather = {}
+    for s in seqs:
+        gp = Path(a.gt_json) / f"{s}.json"
+        if gp.exists():
+            weather.setdefault(json.loads(gp.read_text())["attributes"].get("sence_weather"), []).append(s)
+    out = {"name": a.name, "sequences": len(seqs), "combined": pick(r["COMBINED_SEQ"]["pedestrian"]),
+           "per_weather": {w: {"sequences": len(v), **combine(v)} for w, v in sorted(weather.items())},
+           "per_sequence": {s: pick(r[s]["pedestrian"]) for s in seqs}}
     Path(a.out).mkdir(parents=True, exist_ok=True)
     (Path(a.out) / f"mot_{a.name}.json").write_text(json.dumps(out, indent=2))
     print(a.name, json.dumps(out["combined"]))
+    for w, v in out["per_weather"].items():
+        print(f"  {w}: HOTA {v['HOTA']} MOTA {v['MOTA']} IDF1 {v['IDF1']} ({v['sequences']} seqs)")
 
 
 if __name__ == "__main__":
