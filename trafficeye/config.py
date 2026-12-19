@@ -11,7 +11,7 @@ from typing import Any
 
 import yaml
 
-from .types import COCO_IDS, Point
+from .types import KNOWN_CLASSES, Point
 
 
 class ConfigError(ValueError):
@@ -77,9 +77,6 @@ class ModelConfig:
     half: bool = False  # only for .pt weights; engines carry their precision
     tracker: str = "bytetrack.yaml"
 
-    @property
-    def class_ids(self) -> list[int]:
-        return [COCO_IDS[c] for c in self.classes]
 
 
 @dataclass
@@ -256,8 +253,8 @@ def parse_config(raw: dict[str, Any]) -> TrafficConfig:
 
     model = _fill(ModelConfig, raw.get("model"), "model")
     for c in model.classes:
-        if c not in COCO_IDS:
-            raise ConfigError(f"model.classes: unsupported class {c!r} (supported: {sorted(COCO_IDS)})")
+        if c not in KNOWN_CLASSES:
+            raise ConfigError(f"model.classes: unsupported class {c!r} (supported: {sorted(KNOWN_CLASSES)})")
 
     lanes: list[LaneConfig] = []
     for i, lr in enumerate(raw.get("lanes") or []):

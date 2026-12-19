@@ -13,8 +13,10 @@ COCO_IDS: dict[str, int] = {
     "truck": 7,
 }
 COCO_NAMES: dict[int, str] = {v: k for k, v in COCO_IDS.items()}
-VEHICLE_CLASSES: frozenset[str] = frozenset({"car", "bus", "truck", "motorcycle", "bicycle"})
-MOTOR_VEHICLES: frozenset[str] = frozenset({"car", "bus", "truck", "motorcycle"})
+# "van" and "others" are UA-DETRAC classes (fine-tuned model)
+VEHICLE_CLASSES: frozenset[str] = frozenset({"car", "bus", "truck", "motorcycle", "bicycle", "van", "others"})
+MOTOR_VEHICLES: frozenset[str] = frozenset({"car", "bus", "truck", "motorcycle", "van", "others"})
+KNOWN_CLASSES: frozenset[str] = frozenset(COCO_IDS) | {"van", "others"}
 
 Point = tuple[float, float]
 

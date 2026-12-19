@@ -12,7 +12,7 @@ from typing import Protocol
 import numpy as np
 
 from .config import ModelConfig
-from .types import COCO_NAMES, Track
+from .types import Track
 
 log = logging.getLogger(__name__)
 
@@ -30,7 +30,12 @@ class YoloByteTracker:
                                     "(build TensorRT engines on the device: scripts/jetson/export_engines.py)")
         self.cfg = cfg
         self.model = YOLO(cfg.weights, task="detect")
-        self.classes = cfg.class_ids
+        # class names come from the model (COCO for stock YOLO11, car/bus/van/others for the UA-DETRAC model)
+        self.names: dict[int, str] = {int(k): str(v) for k, v in self.model.names.items()}
+        wanted = set(cfg.classes)
+        self.classes = [i for i, n in self.names.items() if n in wanted]
+        if not self.classes:
+            raise ValueError(f"none of model.classes {cfg.classes} exist in the model ({sorted(self.names.values())})")
         log.info("loaded %s (imgsz %d, conf %.2f, classes %s)", cfg.weights, cfg.imgsz, cfg.conf, cfg.classes)
 
     def warmup(self, image: np.ndarray, n: int = 3) -> None:
@@ -49,5 +54,5 @@ class YoloByteTracker:
         ids = b.id.cpu().numpy().astype(int)
         cls = b.cls.cpu().numpy().astype(int)
         conf = b.conf.cpu().numpy()
-        return [Track(int(i), float(x1), float(y1), float(x2), float(y2), COCO_NAMES.get(int(c), str(c)), float(p))
+        return [Track(int(i), float(x1), float(y1), float(x2), float(y2), self.names.get(int(c), str(c)), float(p))
                 for (x1, y1, x2, y2), i, c, p in zip(xyxy, ids, cls, conf)]

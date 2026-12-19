@@ -36,6 +36,10 @@ def cmd_run(a: argparse.Namespace) -> int:
         cfg.output.dir = a.output_dir
     if a.weights:
         cfg.model.weights = a.weights
+    if a.tracker:
+        cfg.model.tracker = a.tracker
+    if a.classes:
+        cfg.model.classes = a.classes.split(",")
     if a.no_video:
         cfg.output.save_video = False
     if a.headless:
@@ -129,6 +133,8 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--max-frames", type=int, default=None)
     r.add_argument("--output-dir", default=None, help="override output.dir")
     r.add_argument("--weights", default=None, help="override model.weights")
+    r.add_argument("--tracker", default=None, help="override model.tracker (bytetrack.yaml, botsort.yaml or a file)")
+    r.add_argument("--classes", default=None, help="override model.classes, comma-separated")
     r.add_argument("--no-video", action="store_true", help="do not write the annotated video")
     r.add_argument("--headless", action="store_true", help="no drawing at all (benchmark mode)")
     r.add_argument("--serve", type=int, default=0, metavar="PORT", help="also serve the dashboard on PORT")
