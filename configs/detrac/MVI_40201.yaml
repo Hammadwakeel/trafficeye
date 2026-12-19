@@ -71,3 +71,4 @@ output:
   live_jpeg: false
   snapshots: false
   state_every_s: 5.0
+  log_tracks: false

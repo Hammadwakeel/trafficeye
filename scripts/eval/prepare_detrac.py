@@ -17,7 +17,11 @@ Protocol (fixed before any detector was run on these sequences):
   annotate motorcycles, bicycles or people), and the DETRAC "ignored regions" as `ignore_zones`
   (UA-DETRAC's own evaluation also discards detections there).
 
-Writes results/raw/counting/gt/<seq>.json and configs/detrac/<seq>.yaml.
+Test-split mode (`--split test`, the main benchmark): all 40 official UA-DETRAC test sequences, frames
+1..N where N ends the longest annotated run from frame 1 (gaps of <= 5 frames allowed), the same line
+rule, ground truth also written in MOTChallenge format (data/detrac_mot/gt/<seq>/gt/gt.txt) for TrackEval.
+
+Writes results/raw/counting/gt[_test]/<seq>.json and configs/detrac[_test]/<seq>.yaml.
 """
 from __future__ import annotations
 
@@ -78,17 +82,51 @@ def gt_counts(frames: dict[int, list[Track]], y: float, last: int) -> dict[str, 
     return {"down": sum(tot["forward"].values()), "up": sum(tot["reverse"].values())}
 
 
+def contiguous_end(nums: list[int], max_gap: int = 5) -> int:
+    end = nums[0]
+    for n in nums[1:]:
+        if n - end > max_gap + 1:
+            break
+        end = n
+    return end
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
+    ap.add_argument("--split", choices=["pilot", "test"], default="pilot")
+    ap.add_argument("--mot-out", default="data/detrac_mot")
     ap.add_argument("--xml-dir", default="data_in/detrac/DETRAC-Annos/DETRAC-Train-Annotations-XML")
     ap.add_argument("--images", default="data/detrac/images", help="image root as seen by the pipeline")
     ap.add_argument("--gt-out", default="results/raw/counting/gt")
     ap.add_argument("--cfg-out", default="configs/detrac")
+    ap.add_argument("--images-local", default=None, help="local image root to map sequence -> folder name")
     a = ap.parse_args()
+    seqs = dict(SEQS)
+    pattern = "image%06d.jpg"
+    if a.split == "test":
+        if a.xml_dir.endswith("Train-Annotations-XML"):
+            a.xml_dir = a.xml_dir.replace("Train", "Test")
+        a.gt_out, a.cfg_out = a.gt_out + "_test", a.cfg_out + "_test"
+        pattern = "img%05d.jpg"
+        folders = {p.name.split("_", 2)[2]: p.name for p in Path(a.images_local).iterdir()} if a.images_local else {}
+        seqs = {}
+        for x in sorted(Path(a.xml_dir).glob("*.xml")):
+            nums = sorted(int(fr.attrib["num"]) for fr in ET.parse(x).getroot().iter("frame"))
+            seqs[x.stem] = (folders.get(x.stem, f"detrac_X_{x.stem}"), contiguous_end(nums))
     Path(a.gt_out).mkdir(parents=True, exist_ok=True)
     Path(a.cfg_out).mkdir(parents=True, exist_ok=True)
-    for seq, (folder, last) in SEQS.items():
+    for seq, (folder, last) in seqs.items():
         frames, ignored, attr = parse_xml(Path(a.xml_dir) / f"{seq}.xml", last)
+        if a.split == "test":
+            md = Path(a.mot_out) / "gt" / seq / "gt"
+            md.mkdir(parents=True, exist_ok=True)
+            with (md / "gt.txt").open("w") as fh:
+                for n in sorted(frames):
+                    for t in frames[n]:
+                        fh.write(f"{n},{t.track_id},{t.x1:.2f},{t.y1:.2f},{t.x2 - t.x1:.2f},"
+                                 f"{t.y2 - t.y1:.2f},1,1,1\n")
+            (md.parent / "seqinfo.ini").write_text(
+                f"[Sequence]\nname={seq}\nseqLength={last}\nimWidth={W}\nimHeight={H}\nframeRate=25\n")
         best = None
         for y in range(int(0.35 * H), int(0.85 * H) + 1, 5):
             c = gt_counts(frames, y, last)
@@ -102,7 +140,7 @@ def main() -> None:
               "ignored_regions": ignored}
         (Path(a.gt_out) / f"{seq}.json").write_text(json.dumps(gt, indent=2))
         cfg = {
-            "source": {"uri": f"{a.images}/{folder}/image%06d.jpg", "name": seq, "fps": FPS,
+            "source": {"uri": f"{a.images}/{folder}/{pattern}", "name": seq, "fps": FPS,
                        "duration_s": last / FPS},
             "model": {"weights": "models/yolo11n_fp16.engine", "imgsz": 640, "conf": 0.25,
                       "classes": ["car", "bus", "truck"]},
@@ -112,7 +150,7 @@ def main() -> None:
             "rules": {"red_light": {"enabled": False}, "wrong_way": {"enabled": False}},
             "recommend": {"enabled": False},
             "output": {"dir": f"runs/detrac/{seq}", "save_video": False, "live_jpeg": False,
-                       "snapshots": False, "state_every_s": 5.0},
+                       "snapshots": False, "state_every_s": 5.0, "log_tracks": a.split == "test"},
         }
         parse_config(cfg)  # validate
         (Path(a.cfg_out) / f"{seq}.yaml").write_text(
