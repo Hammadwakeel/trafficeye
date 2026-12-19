@@ -113,7 +113,8 @@ def main() -> None:
                 f"- frames {s['frames']}, FPS (steady, with overlay + H.264) {s['fps_steady']}, "
                 f"end-to-end p50/p95 {s['latency_ms']['e2e']['p50']}/{s['latency_ms']['e2e']['p95']} ms"
                 + (f", board power mean {pw['mean_w']} W" if pw else ""),
-                f"- counts (forward): " + ", ".join(f"{ln}: {sum(d['forward'].values())}" for ln, d in st["counts"].items()),
+                "- counts (forward): " + ", ".join(f"{ln}: {sum(d['forward'].values())}"
+                                                   for ln, d in st["counts"].items()),
                 f"- class totals: {st['class_totals']}",
                 f"- rule events: {st['rule_totals'] or 'none'}",
                 f"- speed stats at count lines: {st['speed_stats']}", ""]
