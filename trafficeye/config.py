@@ -58,6 +58,7 @@ class SourceConfig:
     start_s: float = 0.0
     duration_s: float | None = None
     resize_width: int | None = None
+    fps: float | None = None  # override (needed for image sequences such as data/seq/img%05d.jpg)
     reconnect: ReconnectConfig = field(default_factory=ReconnectConfig)
 
     @property

@@ -132,5 +132,6 @@ class TrafficAnalytics:
             "speed_stats": ({"n": len(speeds), "median_kmh": round(float(np.median(speeds)), 1),
                              "p85_kmh": round(float(np.percentile(speeds, 85)), 1)} if speeds else {"n": 0}),
             "recommendation": (None if rec is None else
-                               {"green_s": rec.green_s, "demand": rec.demand, "cycle_s": rec.cycle_s, "note": rec.note}),
+                               {"green_s": rec.green_s, "demand": rec.demand, "cycle_s": rec.cycle_s,
+                                "note": rec.note}),
         }

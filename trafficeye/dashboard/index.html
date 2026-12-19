@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrafficEye dashboard</title>
+<style>
+  :root { --bg:#0f1419; --panel:#182029; --line:#2a3540; --text:#e6edf3; --mute:#8b98a5; --acc:#36c2ff;
+          --red:#ff4d4f; --yellow:#ffc53d; --green:#52c41a; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.4 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--text); }
+  header { display:flex; align-items:center; gap:16px; padding:10px 18px; border-bottom:1px solid var(--line); }
+  header h1 { font-size:18px; margin:0; letter-spacing:.3px; }
+  header .pill { padding:2px 10px; border-radius:12px; background:var(--panel); color:var(--mute); font-size:12px; }
+  main { display:grid; grid-template-columns: minmax(0,1.45fr) minmax(0,1fr); gap:14px; padding:14px 18px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:12px 14px; }
+  .card h2 { font-size:13px; text-transform:uppercase; letter-spacing:.8px; color:var(--mute); margin:0 0 10px; }
+  #live { width:100%; border-radius:6px; display:block; background:#000; min-height:200px; }
+  table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  th, td { text-align:right; padding:4px 6px; border-bottom:1px solid var(--line); }
+  th:first-child, td:first-child { text-align:left; }
+  th { color:var(--mute); font-weight:500; }
+  .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+  .kpi { background:#121a22; border-radius:6px; padding:8px 10px; }
+  .kpi b { display:block; font-size:22px; }
+  .kpi span { color:var(--mute); font-size:12px; }
+  .col { display:flex; flex-direction:column; gap:14px; }
+  .sig { display:inline-flex; align-items:center; gap:8px; margin:0 14px 6px 0; }
+  .dot { width:14px; height:14px; border-radius:50%; background:#555; }
+  .dot.red{background:var(--red)} .dot.yellow{background:var(--yellow)} .dot.green{background:var(--green)}
+  button { background:#22303c; color:var(--text); border:1px solid var(--line); border-radius:4px; padding:2px 8px; cursor:pointer; }
+  .split { display:flex; height:26px; border-radius:4px; overflow:hidden; margin:6px 0; }
+  .split div { display:flex; align-items:center; justify-content:center; font-size:12px; color:#001; }
+  .viol { display:flex; gap:10px; padding:6px 0; border-bottom:1px solid var(--line); }
+  .viol img { width:150px; border-radius:4px; }
+  .viol .t { color:var(--mute); font-size:12px; }
+  .tag { display:inline-block; padding:0 6px; border-radius:3px; background:var(--red); color:#fff; font-size:11px; }
+  .mute { color:var(--mute); }
+  svg text { fill:var(--mute); font-size:10px; }
+  @media (max-width: 1000px) { main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>TrafficEye</h1>
+  <span class="pill" id="src">-</span>
+  <span class="pill" id="fps">- FPS</span>
+  <span class="pill" id="clock">t = -</span>
+  <span class="pill" id="status"></span>
+</header>
+<main>
+  <div class="col">
+    <div class="card"><img id="live" alt="latest annotated frame"></div>
+    <div class="card">
+      <h2>Violations <span class="mute" id="violn"></span></h2>
+      <div id="viol" class="mute">none</div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="card">
+      <div class="kpis">
+        <div class="kpi"><b id="k-total">0</b><span>vehicles counted</span></div>
+        <div class="kpi"><b id="k-med">-</b><span>median km/h</span></div>
+        <div class="kpi"><b id="k-red">0</b><span>red-light events</span></div>
+        <div class="kpi"><b id="k-ww">0</b><span>wrong-way events</span></div>
+      </div>
+    </div>
+    <div class="card"><h2>Counts per lane and class</h2><div id="counts"></div></div>
+    <div class="card"><h2>Speed distribution at count lines</h2><svg id="hist" width="100%" height="140"></svg>
+      <div class="mute" id="speednote"></div></div>
+    <div class="card"><h2>Signals</h2><div id="signals"></div></div>
+    <div class="card"><h2>Recommended green split <span class="mute">(simulation only)</span></h2>
+      <div id="split"></div><div class="mute" id="demand"></div></div>
+  </div>
+</main>
+<script>
+const CLASSES = ["car","truck","bus","motorcycle","bicycle","person"];
+const PHASE_COLORS = ["#36c2ff","#ffc53d","#95de64","#ff85c0","#b37feb","#5cdbd3"];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function renderCounts(s) {
+  const lanes = Object.keys(s.counts || {});
+  if (!lanes.length) { $("counts").innerHTML = '<span class="mute">no lanes configured</span>'; return; }
+  let h = "<table><tr><th>lane</th>" + CLASSES.map(c => `<th>${c}</th>`).join("") +
+          "<th>total</th><th>rev.</th><th>veh/min</th><th>queue</th></tr>";
+  for (const ln of lanes) {
+    const f = s.counts[ln].forward || {}, r = s.counts[ln].reverse || {};
+    const tot = Object.values(f).reduce((a,b)=>a+b,0), rev = Object.values(r).reduce((a,b)=>a+b,0);
+    const q = (s.queues||{})[ln] || {};
+    const ql = q.vehicles ? `${q.vehicles}${q.length_m ? " / " + q.length_m.toFixed(0) + " m" : ""}` : "0";
+    h += `<tr><td>${esc(ln)}</td>` + CLASSES.map(c => `<td>${f[c]||0}</td>`).join("") +
+         `<td><b>${tot}</b></td><td>${rev}</td><td>${((s.flow_per_min||{})[ln]||0).toFixed(1)}</td><td>${ql}</td></tr>`;
+  }
+  $("counts").innerHTML = h + "</table>";
+}
+
+function renderHist(s) {
+  const svg = $("hist"), W = svg.clientWidth || 400, H = 140, pad = 18;
+  const e = (s.speed_hist||{}).edges_kmh || [], c = (s.speed_hist||{}).counts || [];
+  const mx = Math.max(1, ...c), bw = (W - pad) / Math.max(1, c.length);
+  let g = "";
+  c.forEach((v, i) => {
+    const bh = (H - 30) * v / mx, x = pad + i * bw, y = H - 18 - bh;
+    g += `<rect x="${x+1}" y="${y}" width="${bw-2}" height="${bh}" fill="#36c2ff" opacity=".85"><title>${e[i]}-${e[i]+10} km/h: ${v}</title></rect>`;
+    if (v) g += `<text x="${x + bw/2}" y="${y-3}" text-anchor="middle">${v}</text>`;
+    if (i % 2 === 0) g += `<text x="${x}" y="${H-4}">${e[i]}</text>`;
+  });
+  svg.innerHTML = g;
+  const st = s.speed_stats || {};
+  $("speednote").textContent = s.calibrated === false ? "no speed calibration configured for this camera" :
+    (st.n ? `n=${st.n}, median ${st.median_kmh} km/h, 85th percentile ${st.p85_kmh} km/h` : "no speeds yet");
+}
+
+function renderSignals(s) {
+  const sig = s.signals || {}, manual = s.signal_mode === "manual";
+  let h = "";
+  for (const [g, v] of Object.entries(sig)) {
+    h += `<span class="sig"><span class="dot ${esc(v)}"></span>${esc(g)}: <b>${esc(v)}</b>`;
+    if (manual) h += ["red","yellow","green"].map(x => ` <button onclick="setSig('${esc(g)}','${x}')">${x}</button>`).join("");
+    h += "</span>";
+  }
+  $("signals").innerHTML = (h || '<span class="mute">no signal groups</span>') +
+    `<div class="mute">source: ${esc(s.signal_mode || "none")}</div>`;
+}
+
+function renderSplit(s) {
+  const r = s.recommendation;
+  if (!r) { $("split").innerHTML = '<span class="mute">disabled</span>'; $("demand").textContent=""; return; }
+  const tot = Object.values(r.green_s).reduce((a,b)=>a+b,0) || 1;
+  $("split").innerHTML = '<div class="split">' + Object.entries(r.green_s).map(([p,g],i) =>
+    `<div style="width:${100*g/tot}%;background:${PHASE_COLORS[i%PHASE_COLORS.length]}">${esc(p)} ${g.toFixed(0)} s</div>`).join("") + "</div>";
+  $("demand").textContent = `cycle ${r.cycle_s} s; demand ` + Object.entries(r.demand).map(([p,d]) => `${p}=${d}`).join(", ");
+}
+
+function renderViol(s) {
+  const v = s.violations || [];
+  $("violn").textContent = v.length ? `(latest ${v.length})` : "";
+  if (!v.length) { $("viol").innerHTML = '<span class="mute">none</span>'; return; }
+  $("viol").innerHTML = v.map(e => `<div class="viol">${e.snapshot ? `<img src="/${esc(e.snapshot)}" loading="lazy">` : ""}
+    <div><span class="tag">${esc(e.type.replace("_","-"))}</span> lane ${esc(e.lane)}, ${esc(e.cls)} #${e.track_id}
+    <div class="t">t = ${e.t.toFixed(1)} s${e.speed_kmh != null ? `, ${e.speed_kmh} km/h` : ""}${e.detail && e.detail.red_for_s != null ? `, red for ${e.detail.red_for_s} s` : ""}</div></div></div>`).join("");
+}
+
+async function setSig(g, v) {
+  const r = await fetch("/api/signal", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({group:g, state:v})});
+  if (!r.ok) alert((await r.json()).detail);
+}
+
+async function tick() {
+  try {
+    const s = await (await fetch("/api/state", {cache:"no-store"})).json();
+    if (s.status) { $("status").textContent = s.status; return; }
+    $("status").textContent = s.final ? "run finished" : "live";
+    $("src").textContent = s.source || "-";
+    $("fps").textContent = `${(s.fps||0).toFixed(1)} FPS`;
+    $("clock").textContent = `t = ${(s.t||0).toFixed(1)} s, frame ${s.frames||0}`;
+    const ct = s.class_totals || {};
+    $("k-total").textContent = Object.values(ct).reduce((a,b)=>a+b,0);
+    $("k-med").textContent = (s.speed_stats||{}).n ? s.speed_stats.median_kmh : "-";
+    $("k-red").textContent = (s.rule_totals||{}).red_light || 0;
+    $("k-ww").textContent = (s.rule_totals||{}).wrong_way || 0;
+    renderCounts(s); renderHist(s); renderSignals(s); renderSplit(s); renderViol(s);
+    $("live").src = "/live.jpg?ts=" + Date.now();
+  } catch (e) { $("status").textContent = "disconnected"; }
+}
+tick(); setInterval(tick, 1000);
+</script>
+</body>
+</html>
