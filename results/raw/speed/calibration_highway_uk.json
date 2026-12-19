@@ -1,0 +1,67 @@
+{
+  "homography": [
+    [
+      -0.31038059,
+      0.00015411,
+      297.76587276
+    ],
+    [
+      3.1e-07,
+      7.45758651,
+      -7596.05024768
+    ],
+    [
+      0.0,
+      -0.05752781,
+      1.0
+    ]
+  ],
+  "fit_residuals_m": [
+    0.1071,
+    0.1072,
+    0.1873,
+    0.1873,
+    0.2614,
+    0.2613,
+    0.1993,
+    0.1992
+  ],
+  "checks": [
+    {
+      "note": "dash 0 -> 1 (near)",
+      "known_m": 9.0,
+      "estimated_m": 8.993,
+      "error_pct": -0.08
+    },
+    {
+      "note": "dash 0 -> 5",
+      "known_m": 45.0,
+      "estimated_m": 45.428,
+      "error_pct": 0.95
+    },
+    {
+      "note": "dash 4 -> 9",
+      "known_m": 45.0,
+      "estimated_m": 44.988,
+      "error_pct": -0.03
+    },
+    {
+      "note": "dash 5 -> 9 (around the count line)",
+      "known_m": 36.0,
+      "estimated_m": 36.055,
+      "error_pct": 0.15
+    },
+    {
+      "note": "dash 0 -> 12 (far, beyond the fitted rows)",
+      "known_m": 108.0,
+      "estimated_m": 106.995,
+      "error_pct": -0.93
+    },
+    {
+      "note": "carriageway width (in fit; assumed 2 x 3.65 m)",
+      "known_m": 7.3,
+      "estimated_m": 7.117,
+      "error_pct": -2.5
+    }
+  ]
+}
