@@ -123,6 +123,7 @@ def main() -> None:
     ap.add_argument("--train-xml", default="data/detrac_xml/DETRAC-Train-Annotations-XML")
     ap.add_argument("--test-xml", default="data/detrac_xml/DETRAC-Test-Annotations-XML")
     ap.add_argument("--out", default="data/detrac_yolo")
+    ap.add_argument("--yaml-root", default="/app/data/detrac_yolo", help="'path:' written into the dataset yamls")
     ap.add_argument("--stride", type=int, default=10)
     ap.add_argument("--aug-frac", type=float, default=0.35)
     a = ap.parse_args()
@@ -172,16 +173,17 @@ def main() -> None:
                 continue
             p = out / "images" / "test" / f"{seq}_{n:05d}.jpg"
             write(mask(img, ign), frames[n], p, agnostic=True)
-            lists.setdefault(wth, []).append(str(p))
-            lists.setdefault("all", []).append(str(p))
+            lists.setdefault(wth, []).append(f"./images/test/{p.name}")
+            lists.setdefault("all", []).append(f"./images/test/{p.name}")
         stats["test"][wth] = stats["test"].get(wth, 0) + 1
         print(seq, "test", wth, flush=True)
+    yroot = a.yaml_root or out.as_posix()  # dataset root as seen by the trainer (inside the container)
 
     names4 = "\n".join(f"  {v}: {k}" for k, v in TYPES.items())
-    (out / "train.yaml").write_text(f"path: {out}\ntrain: images/train\nval: images/val\nnames:\n{names4}\n")
+    (out / "train.yaml").write_text(f"path: {yroot}\ntrain: images/train\nval: images/val\nnames:\n{names4}\n")
     for k, v in lists.items():
         (out / f"test_{k}.txt").write_text("\n".join(v) + "\n")
-        (out / f"test_{k}.yaml").write_text(f"path: {out}\ntrain: test_{k}.txt\nval: test_{k}.txt\nnames:\n"
+        (out / f"test_{k}.yaml").write_text(f"path: {yroot}\ntrain: test_{k}.txt\nval: test_{k}.txt\nnames:\n"
                                             "  0: vehicle\n")
     stats["test_images"] = {k: len(v) for k, v in lists.items()}
     (out / "stats.json").write_text(json.dumps(stats, indent=2))

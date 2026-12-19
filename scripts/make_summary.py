@@ -10,6 +10,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "results" / "raw"
 ENGINES = ["yolo11n_fp16", "yolo11n_int8", "yolo11s_fp16", "yolo11s_int8"]
+# UA-DETRAC test-split variants (results/raw/counting_test/counting_<name>.json, tracking/mot_<name>.json)
+VARIANTS = {
+    "coco_n_fp16": "YOLO11n COCO, FP16, ByteTrack",
+    "coco_s_fp16": "YOLO11s COCO, FP16, ByteTrack",
+    "ft_s_fp16": "YOLO11s fine-tuned UA-DETRAC, FP16, ByteTrack",
+    "ft_s_fp16_botsort": "YOLO11s fine-tuned, FP16, BoT-SORT",
+    "ft_s_int8": "YOLO11s fine-tuned, INT8, ByteTrack",
+}
+WEATHERS = ["sunny", "cloudy", "rainy", "night"]
 
 
 def power_stats(p: Path) -> dict[str, float] | None:
@@ -52,6 +61,41 @@ def main() -> None:
             out.append(f"| {e} | " + " | ".join(cells) + " |")
         out.append("")
 
+    # UA-DETRAC test split: counting + tracking
+    trows = [(k, d, load(RAW / "counting_test" / f"counting_{k}.json"), load(RAW / "tracking" / f"mot_{k}.json"))
+             for k, d in VARIANTS.items()]
+    trows = [t for t in trows if t[2] or t[3]]
+    if trows:
+        out += ["## UA-DETRAC test split (40 sequences, 55,021 frames): counting and tracking", "",
+                "Count accuracy = 100 - sum over sequences and directions of |pred - GT| / total GT crossings. "
+                "Tracking metrics from TrackEval (class-agnostic vehicles, ignored regions masked).", "",
+                "| variant | count acc % | " + " | ".join(f"{w} %" for w in WEATHERS)
+                + " | down % | up % | HOTA | MOTA | IDF1 | IDSW |",
+                "|---|---:|" + "---:|" * len(WEATHERS) + "---:|---:|---:|---:|---:|---:|"]
+        for _, d, c, m in trows:
+            cp = c["pooled"] if c else {}
+            pw = [str(c["per_weather"].get(w, {}).get("count_accuracy_pct", "n/a")) if c else "n/a" for w in WEATHERS]
+            mc = m["combined"] if m else {}
+            out.append(f"| {d} | {cp.get('count_accuracy_pct', 'n/a')} | " + " | ".join(pw)
+                       + f" | {cp.get('down_accuracy_pct', 'n/a')} | {cp.get('up_accuracy_pct', 'n/a')} | "
+                       f"{mc.get('HOTA', 'n/a')} | {mc.get('MOTA', 'n/a')} | {mc.get('IDF1', 'n/a')} | "
+                       f"{mc.get('IDSW', 'n/a')} |")
+        c0 = next((c for _, _, c, _ in trows if c), None)
+        if c0:
+            out += ["", "GT crossings: " + ", ".join(f"{w} {c0['per_weather'][w]['gt_total']} "
+                                                     f"({c0['per_weather'][w]['sequences']} seqs)"
+                                                     for w in WEATHERS if w in c0["per_weather"])
+                    + f"; total {c0['pooled']['gt_total']}."]
+        mrows = [(d, m) for _, d, _, m in trows if m]
+        if mrows:
+            out += ["", "Tracking per weather (HOTA / MOTA / IDF1):", "",
+                    "| variant | " + " | ".join(WEATHERS) + " |", "|---|" + "---|" * len(WEATHERS)]
+            for d, m in mrows:
+                out.append(f"| {d} | " + " | ".join(
+                    f"{m['per_weather'][w]['HOTA']} / {m['per_weather'][w]['MOTA']} / {m['per_weather'][w]['IDF1']}"
+                    if w in m["per_weather"] else "n/a" for w in WEATHERS) + " |")
+        out.append("")
+
     # mAP
     maps = []
     for m in ["yolo11n", "yolo11n_fp16", "yolo11n_int8", "yolo11s", "yolo11s_fp16", "yolo11s_int8"]:
@@ -89,6 +133,20 @@ def main() -> None:
             pws = f"{pw['mean_w']} / {pw['max_w']}" if pw else "n/a"
             out.append(f"| {e} | {mode} | {s['fps_steady']} | {lat['infer']['p50']} / {lat['infer']['p95']} | "
                        f"{lat['e2e']['p50']} / {lat['e2e']['p95']} | {pws} |")
+        two = []
+        for e in ENGINES:
+            ss = [load(RAW / "bench" / f"{e}_2streams" / f"s{k}" / "summary.json") for k in (1, 2)]
+            if all(ss):
+                pw = power_stats(RAW / "power" / f"{e}_2streams.log")
+                two.append(f"| {e} | {ss[0]['fps_steady']} + {ss[1]['fps_steady']} = "
+                           f"{round(ss[0]['fps_steady'] + ss[1]['fps_steady'], 2)} | "
+                           f"{max(x['latency_ms']['e2e']['p50'] for x in ss)} / "
+                           f"{max(x['latency_ms']['e2e']['p95'] for x in ss)} | "
+                           + (f"{pw['mean_w']} / {pw['max_w']}" if pw else "n/a") + " |")
+        if two:
+            out += ["", "Two concurrent streams (two containers, same clip, headless):", "",
+                    "| engine | FPS stream 1 + stream 2 = total | worst end-to-end ms p50 / p95 | "
+                    "board power mean / max W |", "|---|---:|---:|---:|"] + two
         if idle:
             out += ["", f"Idle board power (same boot, nothing of ours running, 30 s): {idle['mean_w']} W mean."]
         out.append("")

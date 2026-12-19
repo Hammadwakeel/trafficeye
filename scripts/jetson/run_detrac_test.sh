@@ -14,7 +14,7 @@ for v in "$@"; do
     seq=$(basename "$cfg" .yaml)
     out="runs/detrac_test/$name/$seq"
     [ -f "$out/summary.json" ] && continue
-    sudo -n docker run --rm --runtime nvidia --ipc host --memory 5g -v "$PWD":/app -w /app \
+    sudo -n docker run --rm --no-healthcheck --runtime nvidia --ipc host --memory 5g -v "$PWD":/app -w /app \
       --entrypoint trafficeye "$IMG" --log-level WARNING run --config "$cfg" --weights "models/$engine.engine" \
       --tracker "$tracker" --classes "$classes" --output-dir "$out" --headless --no-video > /dev/null
     echo "$(date +%T) $name $seq done"

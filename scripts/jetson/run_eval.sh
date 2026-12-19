@@ -9,7 +9,7 @@ IMG=trafficeye:jetson
 ENGINES="yolo11n_fp16 yolo11n_int8 yolo11s_fp16 yolo11s_int8"
 dr() {  # docker run with the repo mounted; first arg = entrypoint
   local ep=$1; shift
-  sudo -n docker run --rm --runtime nvidia --ipc host -v "$PWD":/app -w /app --entrypoint "$ep" "$IMG" "$@"
+  sudo -n docker run --rm --no-healthcheck --runtime nvidia --ipc host -v "$PWD":/app -w /app --entrypoint "$ep" "$IMG" "$@"
 }
 power_start() {  # $1 = log file; tegrastats runs on the host (500 ms period), detached from this shell
   sudo -n tegrastats --interval 500 --logfile "$1" > /dev/null 2>&1 &
