@@ -1,0 +1,196 @@
+{
+  "engine": "coco_b90_agn",
+  "sequences": [
+    {
+      "sequence": "MVI_20012",
+      "weather": "sunny",
+      "line_y": 209,
+      "frames": 936,
+      "gt": {
+        "down": 24,
+        "up": 10
+      },
+      "pred": {
+        "down": 26,
+        "up": 10
+      },
+      "gt_total": 34,
+      "pred_total": 36,
+      "abs_err_total": 2,
+      "abs_err_directional": 2,
+      "err_pct_total": 5.9
+    },
+    {
+      "sequence": "MVI_39801",
+      "weather": "night",
+      "line_y": 244,
+      "frames": 885,
+      "gt": {
+        "down": 16,
+        "up": 24
+      },
+      "pred": {
+        "down": 16,
+        "up": 23
+      },
+      "gt_total": 40,
+      "pred_total": 39,
+      "abs_err_total": 1,
+      "abs_err_directional": 1,
+      "err_pct_total": -2.5
+    },
+    {
+      "sequence": "MVI_39861",
+      "weather": "night",
+      "line_y": 324,
+      "frames": 745,
+      "gt": {
+        "down": 9,
+        "up": 0
+      },
+      "pred": {
+        "down": 8,
+        "up": 0
+      },
+      "gt_total": 9,
+      "pred_total": 8,
+      "abs_err_total": 1,
+      "abs_err_directional": 1,
+      "err_pct_total": -11.1
+    },
+    {
+      "sequence": "MVI_40141",
+      "weather": "cloudy",
+      "line_y": 354,
+      "frames": 1600,
+      "gt": {
+        "down": 16,
+        "up": 12
+      },
+      "pred": {
+        "down": 16,
+        "up": 12
+      },
+      "gt_total": 28,
+      "pred_total": 28,
+      "abs_err_total": 0,
+      "abs_err_directional": 0,
+      "err_pct_total": 0.0
+    },
+    {
+      "sequence": "MVI_40752",
+      "weather": "night",
+      "line_y": 274,
+      "frames": 2025,
+      "gt": {
+        "down": 90,
+        "up": 93
+      },
+      "pred": {
+        "down": 86,
+        "up": 75
+      },
+      "gt_total": 183,
+      "pred_total": 161,
+      "abs_err_total": 22,
+      "abs_err_directional": 22,
+      "err_pct_total": -12.0
+    },
+    {
+      "sequence": "MVI_63525",
+      "weather": "rainy",
+      "line_y": 234,
+      "frames": 985,
+      "gt": {
+        "down": 8,
+        "up": 24
+      },
+      "pred": {
+        "down": 7,
+        "up": 24
+      },
+      "gt_total": 32,
+      "pred_total": 31,
+      "abs_err_total": 1,
+      "abs_err_directional": 1,
+      "err_pct_total": -3.1
+    }
+  ],
+  "pooled": {
+    "sequences": 6,
+    "gt_total": 326,
+    "pred_total": 303,
+    "wape_total_pct": 8.28,
+    "wape_directional_pct": 8.28,
+    "count_accuracy_pct": 91.72,
+    "down_gt": 163,
+    "down_pred": 159,
+    "down_accuracy_pct": 95.09,
+    "up_gt": 163,
+    "up_pred": 144,
+    "up_accuracy_pct": 88.34
+  },
+  "per_weather": {
+    "cloudy": {
+      "sequences": 1,
+      "gt_total": 28,
+      "pred_total": 28,
+      "wape_total_pct": 0.0,
+      "wape_directional_pct": 0.0,
+      "count_accuracy_pct": 100.0,
+      "down_gt": 16,
+      "down_pred": 16,
+      "down_accuracy_pct": 100.0,
+      "up_gt": 12,
+      "up_pred": 12,
+      "up_accuracy_pct": 100.0
+    },
+    "night": {
+      "sequences": 3,
+      "gt_total": 232,
+      "pred_total": 208,
+      "wape_total_pct": 10.34,
+      "wape_directional_pct": 10.34,
+      "count_accuracy_pct": 89.66,
+      "down_gt": 115,
+      "down_pred": 110,
+      "down_accuracy_pct": 95.65,
+      "up_gt": 117,
+      "up_pred": 98,
+      "up_accuracy_pct": 83.76
+    },
+    "rainy": {
+      "sequences": 1,
+      "gt_total": 32,
+      "pred_total": 31,
+      "wape_total_pct": 3.12,
+      "wape_directional_pct": 3.12,
+      "count_accuracy_pct": 96.88,
+      "down_gt": 8,
+      "down_pred": 7,
+      "down_accuracy_pct": 87.5,
+      "up_gt": 24,
+      "up_pred": 24,
+      "up_accuracy_pct": 100.0
+    },
+    "sunny": {
+      "sequences": 1,
+      "gt_total": 34,
+      "pred_total": 36,
+      "wape_total_pct": 5.88,
+      "wape_directional_pct": 5.88,
+      "count_accuracy_pct": 94.12,
+      "down_gt": 24,
+      "down_pred": 26,
+      "down_accuracy_pct": 91.67,
+      "up_gt": 10,
+      "up_pred": 10,
+      "up_accuracy_pct": 100.0
+    }
+  },
+  "definitions": {
+    "wape_total_pct": "sum |pred - gt| over sequences (both directions pooled) / sum gt",
+    "wape_directional_pct": "sum over sequences and directions |pred - gt| / sum gt",
+    "count_accuracy_pct": "100 - wape_directional_pct"
+  }
+}

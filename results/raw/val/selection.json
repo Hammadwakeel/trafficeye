@@ -1,0 +1,326 @@
+{
+  "selected": {
+    "coco": {
+      "model": "coco",
+      "run": "coco_b90_agn",
+      "rule": "naive",
+      "count_acc": 93.87,
+      "pred": 312,
+      "gt": 326,
+      "HOTA": 63.33,
+      "IDF1": 79.2
+    },
+    "ft": {
+      "model": "ft",
+      "run": "ft_botsort_agn",
+      "rule": "+hysteresis",
+      "count_acc": 90.8,
+      "pred": 304,
+      "gt": 326,
+      "HOTA": 70.92,
+      "IDF1": 86.58
+    }
+  },
+  "all": [
+    {
+      "model": "coco",
+      "run": "coco_b90_agn",
+      "rule": "naive",
+      "count_acc": 93.87,
+      "pred": 312,
+      "gt": 326,
+      "HOTA": 63.33,
+      "IDF1": 79.2
+    },
+    {
+      "model": "coco",
+      "run": "coco_b90_agn",
+      "rule": "+hysteresis",
+      "count_acc": 91.72,
+      "pred": 303,
+      "gt": 326,
+      "HOTA": 63.33,
+      "IDF1": 79.2
+    },
+    {
+      "model": "coco",
+      "run": "coco_b90_agn",
+      "rule": "+min-disp",
+      "count_acc": 91.1,
+      "pred": 301,
+      "gt": 326,
+      "HOTA": 63.33,
+      "IDF1": 79.2
+    },
+    {
+      "model": "coco",
+      "run": "coco_botsort_agn",
+      "rule": "naive",
+      "count_acc": 92.64,
+      "pred": 310,
+      "gt": 326,
+      "HOTA": 67.41,
+      "IDF1": 81.91
+    },
+    {
+      "model": "coco",
+      "run": "coco_botsort_agn",
+      "rule": "+hysteresis",
+      "count_acc": 90.8,
+      "pred": 300,
+      "gt": 326,
+      "HOTA": 67.41,
+      "IDF1": 81.91
+    },
+    {
+      "model": "coco",
+      "run": "coco_botsort_agn",
+      "rule": "+min-disp",
+      "count_acc": 90.18,
+      "pred": 298,
+      "gt": 326,
+      "HOTA": 67.41,
+      "IDF1": 81.91
+    },
+    {
+      "model": "coco",
+      "run": "coco_bt",
+      "rule": "naive",
+      "count_acc": 92.64,
+      "pred": 312,
+      "gt": 326,
+      "HOTA": 63.27,
+      "IDF1": 79.12
+    },
+    {
+      "model": "coco",
+      "run": "coco_bt",
+      "rule": "+hysteresis",
+      "count_acc": 90.8,
+      "pred": 302,
+      "gt": 326,
+      "HOTA": 63.27,
+      "IDF1": 79.12
+    },
+    {
+      "model": "coco",
+      "run": "coco_bt",
+      "rule": "+min-disp",
+      "count_acc": 90.18,
+      "pred": 300,
+      "gt": 326,
+      "HOTA": 63.27,
+      "IDF1": 79.12
+    },
+    {
+      "model": "coco",
+      "run": "coco_bt_agn",
+      "rule": "naive",
+      "count_acc": 92.64,
+      "pred": 310,
+      "gt": 326,
+      "HOTA": 63.56,
+      "IDF1": 79.6
+    },
+    {
+      "model": "coco",
+      "run": "coco_bt_agn",
+      "rule": "+hysteresis",
+      "count_acc": 90.8,
+      "pred": 300,
+      "gt": 326,
+      "HOTA": 63.56,
+      "IDF1": 79.6
+    },
+    {
+      "model": "coco",
+      "run": "coco_bt_agn",
+      "rule": "+min-disp",
+      "count_acc": 90.18,
+      "pred": 298,
+      "gt": 326,
+      "HOTA": 63.56,
+      "IDF1": 79.6
+    },
+    {
+      "model": "coco",
+      "run": "coco_strict_agn",
+      "rule": "naive",
+      "count_acc": 93.25,
+      "pred": 306,
+      "gt": 326,
+      "HOTA": 64.57,
+      "IDF1": 81.92
+    },
+    {
+      "model": "coco",
+      "run": "coco_strict_agn",
+      "rule": "+hysteresis",
+      "count_acc": 91.41,
+      "pred": 300,
+      "gt": 326,
+      "HOTA": 64.57,
+      "IDF1": 81.92
+    },
+    {
+      "model": "coco",
+      "run": "coco_strict_agn",
+      "rule": "+min-disp",
+      "count_acc": 91.1,
+      "pred": 299,
+      "gt": 326,
+      "HOTA": 64.57,
+      "IDF1": 81.92
+    },
+    {
+      "model": "ft",
+      "run": "ft_b90_agn",
+      "rule": "naive",
+      "count_acc": 89.26,
+      "pred": 315,
+      "gt": 326,
+      "HOTA": 67.08,
+      "IDF1": 83.61
+    },
+    {
+      "model": "ft",
+      "run": "ft_b90_agn",
+      "rule": "+hysteresis",
+      "count_acc": 90.49,
+      "pred": 305,
+      "gt": 326,
+      "HOTA": 67.08,
+      "IDF1": 83.61
+    },
+    {
+      "model": "ft",
+      "run": "ft_b90_agn",
+      "rule": "+min-disp",
+      "count_acc": 90.49,
+      "pred": 305,
+      "gt": 326,
+      "HOTA": 67.08,
+      "IDF1": 83.61
+    },
+    {
+      "model": "ft",
+      "run": "ft_botsort_agn",
+      "rule": "naive",
+      "count_acc": 89.88,
+      "pred": 311,
+      "gt": 326,
+      "HOTA": 70.92,
+      "IDF1": 86.58
+    },
+    {
+      "model": "ft",
+      "run": "ft_botsort_agn",
+      "rule": "+hysteresis",
+      "count_acc": 90.8,
+      "pred": 304,
+      "gt": 326,
+      "HOTA": 70.92,
+      "IDF1": 86.58
+    },
+    {
+      "model": "ft",
+      "run": "ft_botsort_agn",
+      "rule": "+min-disp",
+      "count_acc": 90.8,
+      "pred": 304,
+      "gt": 326,
+      "HOTA": 70.92,
+      "IDF1": 86.58
+    },
+    {
+      "model": "ft",
+      "run": "ft_bt",
+      "rule": "naive",
+      "count_acc": 89.26,
+      "pred": 317,
+      "gt": 326,
+      "HOTA": 66.63,
+      "IDF1": 82.83
+    },
+    {
+      "model": "ft",
+      "run": "ft_bt",
+      "rule": "+hysteresis",
+      "count_acc": 90.49,
+      "pred": 307,
+      "gt": 326,
+      "HOTA": 66.63,
+      "IDF1": 82.83
+    },
+    {
+      "model": "ft",
+      "run": "ft_bt",
+      "rule": "+min-disp",
+      "count_acc": 90.49,
+      "pred": 307,
+      "gt": 326,
+      "HOTA": 66.63,
+      "IDF1": 82.83
+    },
+    {
+      "model": "ft",
+      "run": "ft_bt_agn",
+      "rule": "naive",
+      "count_acc": 89.26,
+      "pred": 313,
+      "gt": 326,
+      "HOTA": 67.13,
+      "IDF1": 83.7
+    },
+    {
+      "model": "ft",
+      "run": "ft_bt_agn",
+      "rule": "+hysteresis",
+      "count_acc": 90.49,
+      "pred": 305,
+      "gt": 326,
+      "HOTA": 67.13,
+      "IDF1": 83.7
+    },
+    {
+      "model": "ft",
+      "run": "ft_bt_agn",
+      "rule": "+min-disp",
+      "count_acc": 90.49,
+      "pred": 305,
+      "gt": 326,
+      "HOTA": 67.13,
+      "IDF1": 83.7
+    },
+    {
+      "model": "ft",
+      "run": "ft_strict_agn",
+      "rule": "naive",
+      "count_acc": 89.57,
+      "pred": 308,
+      "gt": 326,
+      "HOTA": 67.87,
+      "IDF1": 84.85
+    },
+    {
+      "model": "ft",
+      "run": "ft_strict_agn",
+      "rule": "+hysteresis",
+      "count_acc": 90.18,
+      "pred": 302,
+      "gt": 326,
+      "HOTA": 67.87,
+      "IDF1": 84.85
+    },
+    {
+      "model": "ft",
+      "run": "ft_strict_agn",
+      "rule": "+min-disp",
+      "count_acc": 90.49,
+      "pred": 301,
+      "gt": 326,
+      "HOTA": 67.87,
+      "IDF1": 84.85
+    }
+  ]
+}

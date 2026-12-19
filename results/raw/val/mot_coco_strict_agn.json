@@ -1,0 +1,122 @@
+{
+  "name": "coco_strict_agn",
+  "sequences": 6,
+  "combined": {
+    "HOTA": 64.57,
+    "DetA": 58.58,
+    "AssA": 72.4,
+    "MOTA": 66.37,
+    "IDF1": 81.92,
+    "IDSW": 39,
+    "FP": 6070,
+    "FN": 8150
+  },
+  "per_weather": {
+    "cloudy": {
+      "sequences": 1,
+      "HOTA": 60.55,
+      "DetA": 52.48,
+      "AssA": 70.01,
+      "MOTA": 54.11,
+      "IDF1": 79.13,
+      "IDSW": 1,
+      "FP": 2052,
+      "FN": 802
+    },
+    "night": {
+      "sequences": 3,
+      "HOTA": 62.5,
+      "DetA": 56.33,
+      "AssA": 69.59,
+      "MOTA": 63.04,
+      "IDF1": 79.62,
+      "IDSW": 34,
+      "FP": 3306,
+      "FN": 5568
+    },
+    "rainy": {
+      "sequences": 1,
+      "HOTA": 77.18,
+      "DetA": 72.97,
+      "AssA": 82.92,
+      "MOTA": 85.16,
+      "IDF1": 92.52,
+      "IDSW": 0,
+      "FP": 232,
+      "FN": 283
+    },
+    "sunny": {
+      "sequences": 1,
+      "HOTA": 67.19,
+      "DetA": 65.2,
+      "AssA": 69.32,
+      "MOTA": 76.99,
+      "IDF1": 86.33,
+      "IDSW": 4,
+      "FP": 480,
+      "FN": 1497
+    }
+  },
+  "per_sequence": {
+    "MVI_20012": {
+      "HOTA": 67.19,
+      "DetA": 65.2,
+      "AssA": 69.32,
+      "MOTA": 76.99,
+      "IDF1": 86.33,
+      "IDSW": 4,
+      "FP": 480,
+      "FN": 1497
+    },
+    "MVI_39801": {
+      "HOTA": 58.85,
+      "DetA": 53.92,
+      "AssA": 64.6,
+      "MOTA": 64.37,
+      "IDF1": 80.44,
+      "IDSW": 6,
+      "FP": 560,
+      "FN": 1163
+    },
+    "MVI_39861": {
+      "HOTA": 54.8,
+      "DetA": 50.54,
+      "AssA": 59.6,
+      "MOTA": 56.68,
+      "IDF1": 72.13,
+      "IDSW": 3,
+      "FP": 315,
+      "FN": 719
+    },
+    "MVI_40141": {
+      "HOTA": 60.55,
+      "DetA": 52.48,
+      "AssA": 70.01,
+      "MOTA": 54.11,
+      "IDF1": 79.13,
+      "IDSW": 1,
+      "FP": 2052,
+      "FN": 802
+    },
+    "MVI_40752": {
+      "HOTA": 64.48,
+      "DetA": 57.89,
+      "AssA": 72.06,
+      "MOTA": 63.55,
+      "IDF1": 80.4,
+      "IDSW": 25,
+      "FP": 2431,
+      "FN": 3686
+    },
+    "MVI_63525": {
+      "HOTA": 77.18,
+      "DetA": 72.97,
+      "AssA": 82.92,
+      "MOTA": 85.16,
+      "IDF1": 92.52,
+      "IDSW": 0,
+      "FP": 232,
+      "FN": 283
+    }
+  }
+}

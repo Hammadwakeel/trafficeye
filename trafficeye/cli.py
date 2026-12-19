@@ -42,8 +42,9 @@ def cmd_run(a: argparse.Namespace) -> int:
         cfg.model.classes = a.classes.split(",")
     if a.agnostic_nms:
         cfg.model.agnostic_nms = True
-    if a.min_displacement_px is not None:
-        cfg.counting.min_displacement_px = a.min_displacement_px
+    for k in ("deadband_px", "confirm_frames", "min_displacement_px"):
+        if getattr(a, k) is not None:
+            setattr(cfg.counting, k, getattr(a, k))
     if a.no_video:
         cfg.output.save_video = False
     if a.headless:
@@ -140,6 +141,8 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--tracker", default=None, help="override model.tracker (bytetrack.yaml, botsort.yaml or a file)")
     r.add_argument("--classes", default=None, help="override model.classes, comma-separated")
     r.add_argument("--agnostic-nms", action="store_true", help="class-agnostic NMS (override model.agnostic_nms)")
+    r.add_argument("--deadband-px", type=float, default=None, help="override counting.deadband_px")
+    r.add_argument("--confirm-frames", type=int, default=None, help="override counting.confirm_frames")
     r.add_argument("--min-displacement-px", type=float, default=None, help="override counting.min_displacement_px")
     r.add_argument("--no-video", action="store_true", help="do not write the annotated video")
     r.add_argument("--headless", action="store_true", help="no drawing at all (benchmark mode)")
