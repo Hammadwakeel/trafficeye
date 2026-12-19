@@ -16,7 +16,6 @@ for v in "$@"; do
     [ -f "$out/summary.json" ] && continue
     sudo -n docker run --rm --no-healthcheck --runtime nvidia --ipc host --memory 5g -v "$PWD":/app -w /app \
       --entrypoint trafficeye "$IMG" --log-level WARNING run --config "$cfg" --weights "models/$engine.engine" \
-      --tracker "$tracker" --classes "$classes" --output-dir "$out" --headless --no-video > /dev/null
-    echo "$(date +%T) $name $seq done"
+      --tracker "$tracker" --classes "$classes" --output-dir "$out" --headless --no-video > /dev/null       && echo "$(date +%T) $name $seq done" || echo "$(date +%T) $name $seq FAILED"
   done
 done
