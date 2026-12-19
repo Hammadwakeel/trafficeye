@@ -7,7 +7,7 @@ name = "trafficeye"
 version = "0.1.0"
 description = "Edge traffic analytics on NVIDIA Jetson: vehicle counting per lane, speed, queues, stop-line and wrong-way events, adaptive green-split recommendation"
 readme = "README.md"
-license = { text = "AGPL-3.0-only" }
+license = { text = "MIT" }
 requires-python = ">=3.10"
 dependencies = [
   "numpy>=1.23",

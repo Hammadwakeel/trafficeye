@@ -1,0 +1,12 @@
+.git
+.venv
+media_in
+data_in
+data
+models
+runs
+results
+media
+**/__pycache__
+.pytest_cache
+.ruff_cache

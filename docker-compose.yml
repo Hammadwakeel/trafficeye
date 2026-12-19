@@ -1,0 +1,19 @@
+# One command on the Jetson:  docker compose up --build
+# First run only - build the TensorRT engines on the device (GPU/TensorRT specific, never committed):
+#   docker compose run --rm --entrypoint python3 trafficeye scripts/jetson/export_engines.py --models yolo11n --precisions fp16
+# Dashboard: http://<jetson-ip>:8080   (camera config: TRAFFICEYE_CONFIG, default configs/highway_uk.yaml)
+services:
+  trafficeye:
+    build: .
+    image: trafficeye:jetson
+    runtime: nvidia
+    ipc: host
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./configs:/app/configs:ro
+      - ./models:/app/models
+      - ./media_in:/app/media_in:ro
+      - ./runs:/app/runs
+    command: ["run", "--config", "${TRAFFICEYE_CONFIG:-configs/highway_uk.yaml}", "--serve", "8080", "--keep-serving"]
