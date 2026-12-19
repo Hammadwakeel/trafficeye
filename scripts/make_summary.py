@@ -61,6 +61,22 @@ def main() -> None:
             out.append(f"| {e} | " + " | ".join(cells) + " |")
         out.append("")
 
+    # UA-DETRAC test split: detection mAP per weather
+    mlabels = {"yolo11n": "YOLO11n COCO (car/bus/truck)", "yolo11s": "YOLO11s COCO (car/bus/truck)",
+               "yolo11s_detrac": "YOLO11s fine-tuned UA-DETRAC (PyTorch)",
+               "yolo11s_detrac_int8": "YOLO11s fine-tuned UA-DETRAC (TensorRT INT8)"}
+    mrows_ = [(lab, load(RAW / "map_detrac" / f"map_{k}.json")) for k, lab in mlabels.items()]
+    mrows_ = [(lab, r) for lab, r in mrows_ if r]
+    if mrows_:
+        ws = WEATHERS + ["all"]
+        out += ["## UA-DETRAC test split: class-agnostic vehicle detection (every 10th frame, 5,625 images)", "",
+                "mAP50-95 (mAP50 in brackets); ignored regions masked; a detection counts if it matches any "
+                "vehicle box.", "", "| model | " + " | ".join(ws) + " |", "|---|" + "---:|" * len(ws)]
+        for lab, r in mrows_:
+            pw = r["per_weather"]
+            out.append(f"| {lab} | " + " | ".join(f"{pw[w]['mAP50_95']:.3f} ({pw[w]['mAP50']:.3f})" for w in ws) + " |")
+        out.append("")
+
     # UA-DETRAC test split: counting + tracking
     trows = [(k, d, load(RAW / "counting_test" / f"counting_{k}.json"), load(RAW / "tracking" / f"mot_{k}.json"))
              for k, d in VARIANTS.items()]
