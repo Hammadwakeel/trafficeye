@@ -8,7 +8,7 @@ model:
   weights: models/yolo11n_fp16.engine
   imgsz: 640
   conf: 0.25
-  classes: [car, bus, truck, motorcycle, bicycle, person]
+  classes: [car, bus, truck, motorcycle]   # motorway: no pedestrians or cyclists (drivers were detected as "person")
 lanes:
   - name: in-L1          # near carriageway, left lane (towards camera)
     polygon: [[679, 380], [966, 380], [948, 1080], [265, 1080]]

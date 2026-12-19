@@ -15,4 +15,4 @@ ffmpeg -y -loglevel error -ss "${GIF_START:-4}" -t "${GIF_SECONDS:-8}" -i "$HW" 
   "fps=10,scale=640:-1:flags=lanczos,split[s0][s1];[s0]palettegen=max_colors=128[p];[s1][p]paletteuse=dither=bayer:bayer_scale=4" \
   media/demo.gif
 ls -la media/demo.mp4 media/demo.gif
-ffprobe -v error -show_entries format=duration:stream=codec_name,width,height -of compact media/demo.mp4
+ffprobe -v error -show_entries format=duration:stream=codec_name,width,height -of compact media/demo.mp4 2>/dev/null || ffmpeg -hide_banner -i media/demo.mp4 2>&1 | grep -E "Duration|Video:" || true
