@@ -44,13 +44,20 @@ class YoloByteTracker:
                                half=self.cfg.half, verbose=False)
 
     def track(self, image: np.ndarray) -> list[Track]:
+        scale = 1.0
+        iw = self.cfg.infer_width
+        if iw and image.shape[1] > iw:
+            import cv2
+
+            scale = image.shape[1] / iw
+            image = cv2.resize(image, (iw, int(round(image.shape[0] / scale))), interpolation=cv2.INTER_LINEAR)
         r = self.model.track(image, persist=True, tracker=self.cfg.tracker, imgsz=self.cfg.imgsz,
                              conf=self.cfg.conf, iou=self.cfg.iou, classes=self.classes,
                              device=self.cfg.device, half=self.cfg.half, verbose=False)[0]
         b = r.boxes
         if b is None or b.id is None or len(b) == 0:
             return []
-        xyxy = b.xyxy.cpu().numpy()
+        xyxy = b.xyxy.cpu().numpy() * scale
         ids = b.id.cpu().numpy().astype(int)
         cls = b.cls.cpu().numpy().astype(int)
         conf = b.conf.cpu().numpy()

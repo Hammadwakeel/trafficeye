@@ -76,6 +76,7 @@ class ModelConfig:
     device: str = "0"
     half: bool = False  # only for .pt weights; engines carry their precision
     tracker: str = "bytetrack.yaml"
+    infer_width: int | None = None  # downscale frames to this width before the detector (boxes are mapped back)
 
 
 
