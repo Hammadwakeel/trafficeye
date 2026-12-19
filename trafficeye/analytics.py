@@ -45,7 +45,9 @@ class TrafficAnalytics:
         self.to_plane = self.cal.to_world if self.cal else (lambda p: p)
         self.speed = SpeedEstimator(self.cal, cfg.speed.window_s, cfg.speed.min_span_s, cfg.speed.max_kmh,
                                     cfg.speed.smoothing, cfg.speed.method, cfg.speed.accel_std, cfg.speed.meas_std)
-        self.lanes = LaneCounter(cfg.lanes, flow_window_s=cfg.recommend.flow_window_s)
+        c = cfg.counting
+        self.lanes = LaneCounter(cfg.lanes, deadband_px=c.deadband_px, confirm_frames=c.confirm_frames,
+                                 flow_window_s=cfg.recommend.flow_window_s, min_displacement_px=c.min_displacement_px)
         self.signals = SignalController(cfg.signals, run_dir)
         self.red_rule = RedLightRule(cfg.rules.red_light, cfg.lanes, self.to_plane, calibrated)
         self.wrong_rule = WrongWayRule(cfg.rules.wrong_way, cfg.lanes, self.to_plane, calibrated)

@@ -22,14 +22,16 @@ class _SideState:
     candidate: int = 0
     run: int = 0
     last_confirmed_pt: Point | None = None
+    first_d: float | None = None  # signed distance to the line when the track was first seen
 
 
 class LineCrossingDetector:
     """Detects confirmed crossings of one line segment for many tracks."""
 
     def __init__(self, a: Point, b: Point, downstream_ref: Point, deadband_px: float = 3.0,
-                 confirm_frames: int = 2, margin: float = 0.15) -> None:
+                 confirm_frames: int = 2, margin: float = 0.15, min_displacement_px: float = 0.0) -> None:
         self.a, self.b = a, b
+        self.min_displacement_px = min_displacement_px
         self.deadband_px = deadband_px
         self.confirm_frames = max(1, confirm_frames)
         self.margin = margin
@@ -52,6 +54,9 @@ class LineCrossingDetector:
     def update(self, track_id: int, p: Point) -> int:
         """Feed one anchor observation. Returns +1 forward crossing, -1 reverse crossing, 0 none."""
         st = self._st.setdefault(track_id, _SideState())
+        d = self.signed_distance(p)
+        if st.first_d is None:
+            st.first_d = d
         s = self.side(p)
         if s == 0:
             return 0
@@ -73,6 +78,8 @@ class LineCrossingDetector:
         mid = ((prev_pt[0] + p[0]) / 2.0, (prev_pt[1] + p[1]) / 2.0)
         t = projection_param(mid, self.a, self.b)
         if t < -self.margin or t > 1 + self.margin:
+            return 0
+        if abs(d - st.first_d) < self.min_displacement_px:  # e.g. a box jittering on the line
             return 0
         return 1 if s == self.downstream else -1
 
@@ -112,13 +119,14 @@ class LaneCounter:
     """Per-lane, per-class, per-direction counts at each lane's count line."""
 
     def __init__(self, lanes: list[LaneConfig], deadband_px: float = 3.0, confirm_frames: int = 2,
-                 flow_window_s: float = 60.0) -> None:
+                 flow_window_s: float = 60.0, min_displacement_px: float = 0.0) -> None:
         self.lanes: list[Lane] = []
         for lc in lanes:
             det = None
             if lc.count_line is not None:
                 det = LineCrossingDetector(lc.count_line[0], lc.count_line[1], lc.direction[1],
-                                           deadband_px=deadband_px, confirm_frames=confirm_frames)
+                                           deadband_px=deadband_px, confirm_frames=confirm_frames,
+                                           min_displacement_px=min_displacement_px)
             self.lanes.append(Lane(lc, det))
         self.counts: dict[str, dict[str, dict[str, int]]] = {
             ln.name: {"forward": defaultdict(int), "reverse": defaultdict(int)} for ln in self.lanes}  # type: ignore[misc]

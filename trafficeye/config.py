@@ -120,6 +120,18 @@ class SpeedConfig:
 
 
 @dataclass
+class CountingConfig:
+    """Line-crossing rules (see trafficeye.lanes.LineCrossingDetector)."""
+    deadband_px: float = 3.0  # hysteresis band around the line; positions inside it are ignored
+    confirm_frames: int = 2  # consecutive frames on the new side before a crossing is confirmed
+    min_displacement_px: float = 0.0  # track must have moved this far across the line since first seen
+
+    def __post_init__(self) -> None:
+        if self.deadband_px < 0 or self.min_displacement_px < 0 or self.confirm_frames < 1:
+            raise ConfigError("counting: deadband_px and min_displacement_px >= 0, confirm_frames >= 1")
+
+
+@dataclass
 class QueueConfig:
     occupancy_window_s: float = 60.0  # time-occupancy window per lane
     stop_speed_kmh: float = 5.0
@@ -214,6 +226,7 @@ class TrafficConfig:
     ignore_zones: list[list[Point]] = field(default_factory=list)  # tracks whose anchor is inside are dropped
     calibration: CalibrationConfig | None = None
     speed: SpeedConfig = field(default_factory=SpeedConfig)
+    counting: CountingConfig = field(default_factory=CountingConfig)
     queue: QueueConfig = field(default_factory=QueueConfig)
     signals: SignalsConfig = field(default_factory=SignalsConfig)
     rules: RulesConfig = field(default_factory=RulesConfig)
@@ -340,6 +353,7 @@ def parse_config(raw: dict[str, Any]) -> TrafficConfig:
     return TrafficConfig(
         source=source, model=model, lanes=lanes, ignore_zones=zones, calibration=calibration,
         speed=_fill(SpeedConfig, raw.get("speed"), "speed"),
+        counting=_fill(CountingConfig, raw.get("counting"), "counting"),
         queue=_fill(QueueConfig, raw.get("queue"), "queue"),
         signals=signals, rules=rules, recommend=recommend,
         output=_fill(OutputConfig, raw.get("output"), "output"))

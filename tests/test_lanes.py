@@ -97,3 +97,25 @@ def test_ignore_zone_drops_tracks(base_raw) -> None:
         res = an.update(i * 0.1, [box_at(1, 200, y, "car")])
     assert an.lanes.totals()["L1"]["forward"] == {}
     assert res.tracks == []
+
+
+def test_min_displacement_rejects_track_born_on_the_line() -> None:
+    # a box that appears 5 px before the line and settles 6 px past it (e.g. a parked car whose box grows)
+    det = LineCrossingDetector((0, 100), (200, 100), downstream_ref=(100, 200), deadband_px=3, confirm_frames=2,
+                               min_displacement_px=20)
+    out = [det.update(1, (100, y)) for y in [95, 95, 106, 106, 106]]
+    assert 1 not in out
+    # a real pass that starts far upstream still counts
+    out = [det.update(2, (100, y)) for y in [40, 70, 95, 106, 120]]
+    assert out.count(1) == 1
+
+
+def test_counting_config_section() -> None:
+    raw = {"source": {"uri": "x.mp4"}, "counting": {"deadband_px": 4, "confirm_frames": 3, "min_displacement_px": 15}}
+    c = parse_config(raw).counting
+    assert (c.deadband_px, c.confirm_frames, c.min_displacement_px) == (4, 3, 15)
+    import pytest
+
+    from trafficeye.config import ConfigError
+    with pytest.raises(ConfigError):
+        parse_config({"source": {"uri": "x.mp4"}, "counting": {"confirm_frames": 0}})

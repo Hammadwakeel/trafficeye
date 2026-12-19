@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Vehicle tracking metrics (HOTA, MOTA, IDF1) on the UA-DETRAC test split with TrackEval.
 
+Predictions whose box centre lies in a DETRAC ignored region are removed before evaluation.
+
 Ground truth: data/detrac_mot/gt/<seq>/gt/gt.txt (written by prepare_detrac.py --split test, frames
 1..N of the counting protocol). Predictions: <runs>/<seq>/tracks.csv from `trafficeye run` with
-output.log_tracks (boxes after the DETRAC ignored regions were applied as ignore zones; vehicle classes
-only). TrackEval's MOTChallenge 2D box evaluator, class-agnostic, no MOT17 distractor preprocessing.
+output.log_tracks (raw tracker output, vehicle classes
+only, before ignore zones). TrackEval's MOTChallenge 2D box evaluator, class-agnostic, no MOT17
+distractor preprocessing.
 Needs a numpy<1.24 environment for TrackEval (see README).
 
   python scripts/eval/eval_mot.py --runs runs/detrac_test/<engine> --name <engine>
@@ -35,12 +38,19 @@ def main() -> None:
     for s in seqs:
         n_frames = int([ln for ln in (gt_root / s / "seqinfo.ini").read_text().splitlines()
                         if ln.startswith("seqLength")][0].split("=")[1])
+        gp = Path(a.gt_json) / f"{s}.json"
+        ignored = json.loads(gp.read_text()).get("ignored_regions", []) if gp.exists() else []
+        boxes = [(min(x for x, _ in r), min(y for _, y in r), max(x for x, _ in r), max(y for _, y in r))
+                 for r in ignored]
         with (Path(a.runs) / s / "tracks.csv").open() as fh, (data_dir / f"{s}.txt").open("w") as out:
             for r in csv.DictReader(fh):
                 f = int(r["frame"]) + 1
                 if f > n_frames:
                     continue
                 x1, y1, x2, y2 = (float(r[k]) for k in ("x1", "y1", "x2", "y2"))
+                cx, cy = (x1 + x2) / 2, (y1 + y2) / 2
+                if any(bx1 <= cx <= bx2 and by1 <= cy <= by2 for bx1, by1, bx2, by2 in boxes):
+                    continue  # DETRAC protocol: no GT inside ignored regions, so predictions there are dropped
                 out.write(f"{f},{r['track_id']},{x1:.2f},{y1:.2f},{x2 - x1:.2f},{y2 - y1:.2f},{r['conf']},-1,-1,-1\n")
     seqmap = Path(a.work) / "seqmap.txt"
     seqmap.write_text("name\n" + "\n".join(seqs) + "\n")
