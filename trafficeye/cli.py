@@ -42,6 +42,8 @@ def cmd_run(a: argparse.Namespace) -> int:
         cfg.model.classes = a.classes.split(",")
     if a.agnostic_nms:
         cfg.model.agnostic_nms = True
+    if a.min_displacement_px is not None:
+        cfg.counting.min_displacement_px = a.min_displacement_px
     if a.no_video:
         cfg.output.save_video = False
     if a.headless:
@@ -138,6 +140,7 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--tracker", default=None, help="override model.tracker (bytetrack.yaml, botsort.yaml or a file)")
     r.add_argument("--classes", default=None, help="override model.classes, comma-separated")
     r.add_argument("--agnostic-nms", action="store_true", help="class-agnostic NMS (override model.agnostic_nms)")
+    r.add_argument("--min-displacement-px", type=float, default=None, help="override counting.min_displacement_px")
     r.add_argument("--no-video", action="store_true", help="do not write the annotated video")
     r.add_argument("--headless", action="store_true", help="no drawing at all (benchmark mode)")
     r.add_argument("--serve", type=int, default=0, metavar="PORT", help="also serve the dashboard on PORT")
