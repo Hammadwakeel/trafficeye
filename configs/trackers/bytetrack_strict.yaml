@@ -1,0 +1,8 @@
+# ByteTrack that starts new tracks only from confident boxes, 2x buffer (fewer fragments in dense queues)
+tracker_type: bytetrack
+track_high_thresh: 0.25
+track_low_thresh: 0.1
+fuse_score: True
+new_track_thresh: 0.5
+track_buffer: 60
+match_thresh: 0.8

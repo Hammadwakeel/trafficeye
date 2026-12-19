@@ -53,7 +53,8 @@ class YoloByteTracker:
             image = cv2.resize(image, (iw, int(round(image.shape[0] / scale))), interpolation=cv2.INTER_LINEAR)
         r = self.model.track(image, persist=True, tracker=self.cfg.tracker, imgsz=self.cfg.imgsz,
                              conf=self.cfg.conf, iou=self.cfg.iou, classes=self.classes,
-                             device=self.cfg.device, half=self.cfg.half, verbose=False)[0]
+                             device=self.cfg.device, half=self.cfg.half, agnostic_nms=self.cfg.agnostic_nms,
+                             verbose=False)[0]
         b = r.boxes
         if b is None or b.id is None or len(b) == 0:
             return []

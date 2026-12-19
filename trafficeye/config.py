@@ -76,6 +76,7 @@ class ModelConfig:
     device: str = "0"
     half: bool = False  # only for .pt weights; engines carry their precision
     tracker: str = "bytetrack.yaml"
+    agnostic_nms: bool = False  # one box per object across classes (e.g. car vs van on the same vehicle)
     infer_width: int | None = None  # downscale frames to this width before the detector (boxes are mapped back)
 
 

@@ -91,9 +91,13 @@ def contiguous_end(nums: list[int], max_gap: int = 5) -> int:
     return end
 
 
+# held out from fine-tuning (scripts/train/prepare_detrac_yolo.py); used to choose counting/tracker settings
+VAL_SEQS = {"MVI_20012", "MVI_39801", "MVI_40141", "MVI_63525", "MVI_40752", "MVI_39861"}
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--split", choices=["pilot", "test"], default="pilot")
+    ap.add_argument("--split", choices=["pilot", "val", "test"], default="pilot")
     ap.add_argument("--mot-out", default="data/detrac_mot")
     ap.add_argument("--xml-dir", default="data_in/detrac/DETRAC-Annos/DETRAC-Train-Annotations-XML")
     ap.add_argument("--images", default="data/detrac/images", help="image root as seen by the pipeline")
@@ -103,21 +107,24 @@ def main() -> None:
     a = ap.parse_args()
     seqs = dict(SEQS)
     pattern = "image%06d.jpg"
-    if a.split == "test":
-        if a.xml_dir.endswith("Train-Annotations-XML"):
+    if a.split in ("val", "test"):
+        val = a.split == "val"
+        if not val and a.xml_dir.endswith("Train-Annotations-XML"):
             a.xml_dir = a.xml_dir.replace("Train", "Test")
-        a.gt_out, a.cfg_out = a.gt_out + "_test", a.cfg_out + "_test"
-        pattern = "img%05d.jpg"
+        a.gt_out, a.cfg_out = a.gt_out + f"_{a.split}", a.cfg_out + f"_{a.split}"
+        pattern = "image%06d.jpg" if val else "img%05d.jpg"
         folders = {p.name.split("_", 2)[2]: p.name for p in Path(a.images_local).iterdir()} if a.images_local else {}
         seqs = {}
         for x in sorted(Path(a.xml_dir).glob("*.xml")):
+            if val and x.stem not in VAL_SEQS:
+                continue
             nums = sorted(int(fr.attrib["num"]) for fr in ET.parse(x).getroot().iter("frame"))
             seqs[x.stem] = (folders.get(x.stem, f"detrac_X_{x.stem}"), contiguous_end(nums))
     Path(a.gt_out).mkdir(parents=True, exist_ok=True)
     Path(a.cfg_out).mkdir(parents=True, exist_ok=True)
     for seq, (folder, last) in seqs.items():
         frames, ignored, attr = parse_xml(Path(a.xml_dir) / f"{seq}.xml", last)
-        if a.split == "test":
+        if a.split in ("val", "test"):
             md = Path(a.mot_out) / "gt" / seq / "gt"
             md.mkdir(parents=True, exist_ok=True)
             with (md / "gt.txt").open("w") as fh:
@@ -150,7 +157,7 @@ def main() -> None:
             "rules": {"red_light": {"enabled": False}, "wrong_way": {"enabled": False}},
             "recommend": {"enabled": False},
             "output": {"dir": f"runs/detrac/{seq}", "save_video": False, "live_jpeg": False,
-                       "snapshots": False, "state_every_s": 5.0, "log_tracks": a.split == "test"},
+                       "snapshots": False, "state_every_s": 5.0, "log_tracks": a.split in ("val", "test")},
         }
         parse_config(cfg)  # validate
         (Path(a.cfg_out) / f"{seq}.yaml").write_text(
