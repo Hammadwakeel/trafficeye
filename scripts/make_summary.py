@@ -19,6 +19,9 @@ VARIANTS = {
     "coco_s_fp16_sel": "YOLO11s COCO FP16, val-selected (ByteTrack b90, agnostic NMS, naive rule)",
     "ft_s_fp16_sel": "YOLO11s fine-tuned FP16, val-selected (BoT-SORT, agnostic NMS)",
     "ft_s_int8_sel": "YOLO11s fine-tuned INT8, val-selected (BoT-SORT, agnostic NMS)",
+    "coco_s_fp16_stitch": "YOLO11s COCO FP16, val-selected + stitching (ByteTrack b90, naive rule, 2.5 s)",
+    "ft_s_fp16_stitch": "YOLO11s fine-tuned FP16, val-selected + stitching (BoT-SORT m0.9, min-disp, 1.5 s)",
+    "ft_s_int8_stitch": "YOLO11s fine-tuned INT8, val-selected + stitching (BoT-SORT m0.9, min-disp, 1.5 s)",
 }
 WEATHERS = ["sunny", "cloudy", "rainy", "night"]
 
@@ -114,6 +117,37 @@ def main() -> None:
                     if w in m["per_weather"] else "n/a" for w in WEATHERS) + " |")
         out.append("")
 
+    # event-level counting
+    erows = [(d, load(RAW / "count_events" / f"events_{k}.json")) for k, d in VARIANTS.items()]
+    erows = [(d, r) for d, r in erows if r]
+    if erows:
+        out += ["## Event-level counting (test split): every predicted crossing matched to a GT crossing", "",
+                "Unlike count accuracy, over- and under-counts cannot cancel. Extra crossings are split into: no GT "
+                "box there (false or unannotated vehicle), a GT vehicle whose GT track does not cross, and a GT "
+                "crossing counted twice (fragment / duplicate). Replay of the logged tracks with the default rule "
+                "and no stitching.", "",
+                "| tracks from | precision % | recall % | F1 % | TP | no GT box | GT no cross | counted twice |",
+                "|---|---:|---:|---:|---:|---:|---:|---:|"]
+        for d, r in erows:
+            p = r["pooled"]
+            out.append(f"| {d} | {p['precision_pct']} | {p['recall_pct']} | {p['f1_pct']} | {p['tp']} | "
+                       f"{p['no_gt_box']} | {p['gt_no_cross']} | {p['duplicate']} |")
+        out.append("")
+
+    # stitching ablation (replay)
+    srows = [(d, load(RAW / "ablation" / f"counting_rules_stitch_{k}.json")) for k, d in VARIANTS.items()]
+    srows = [(d, r) for d, r in srows if r]
+    if srows:
+        keys = list(srows[0][1]["results"])
+        out += ["## Tracklet stitching ablation (test split, replay of the same tracks)", "",
+                "Count accuracy %; columns = line rule | stitching setting (gap s, gate in box heights).", "",
+                "| tracks from | " + " | ".join(k.replace("|stitch:", " / ") for k in keys) + " |",
+                "|---|" + "---:|" * len(keys)]
+        for d, r in srows:
+            out.append(f"| {d} | " + " | ".join(str(r["results"].get(k, {}).get("pooled", {}).get(
+                "count_accuracy_pct", "n/a")) for k in keys) + " |")
+        out.append("")
+
     # counting-rule ablation (replay of the logged tracks)
     arows = [(d, load(RAW / "ablation" / f"counting_rules_{k}.json")) for k, d in VARIANTS.items()]
     arows = [(d, r) for d, r in arows if r]
@@ -186,6 +220,17 @@ def main() -> None:
                            f"{max(x['latency_ms']['e2e']['p50'] for x in ss)} / "
                            f"{max(x['latency_ms']['e2e']['p95'] for x in ss)} | "
                            + (f"{pw['mean_w']} / {pw['max_w']}" if pw else "n/a") + " |")
+        st_rows = []
+        for e in ("yolo11s_fp16", "yolo11s_int8"):
+            a0 = load(RAW / "bench" / f"{e}_headless" / "summary.json")
+            a1 = load(RAW / "bench" / f"{e}_headless_stitch" / "summary.json")
+            if a0 and a1:
+                st_rows.append(f"| {e} | {a0['fps_steady']} / {a1['fps_steady']} | "
+                               f"{a0['latency_ms']['analytics']['p50']} / {a1['latency_ms']['analytics']['p50']} | "
+                               f"{a0['latency_ms']['e2e']['p95']} / {a1['latency_ms']['e2e']['p95']} |")
+        if st_rows:
+            out += ["", "Cost of tracklet stitching (headless, stitching off / on):", "",
+                    "| engine | FPS | analytics ms p50 | end-to-end ms p95 |", "|---|---:|---:|---:|"] + st_rows
         if two:
             out += ["", "Two concurrent streams (two containers, same clip, headless):", "",
                     "| engine | FPS stream 1 + stream 2 = total | worst end-to-end ms p50 / p95 | "
