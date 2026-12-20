@@ -146,10 +146,12 @@ best validation epoch 2 of 8 (early stop). COCO traffic subset mAP (6 classes) a
 | YOLO11s COCO FP16, val-selected (ByteTrack b90, agnostic NMS, naive rule) | 85.3 | 91.5 | 91.1 | 72.2 | 79.7 | 93.6 | 66.4 | **72.7** | **79.1** |
 | YOLO11s fine-tuned FP16, val-selected (BoT-SORT, agnostic NMS) | 88.0 | 92.8 | 90.4 | 75.6 | 87.7 | 90.8 | **66.4** | 70.4 | 76.4 |
 | YOLO11s fine-tuned INT8, val-selected (BoT-SORT, agnostic NMS) | 89.9 | **94.1** | **91.7** | 82.5 | 87.7 | 91.9 | 65.1 | 68.2 | 75.6 |
-<!-- STITCH-ROWS -->
+| YOLO11s COCO FP16, final val pick: + live tracklet stitching (2.5 s) | 85.0 | 91.0 | 90.4 | 71.8 | 80.0 | 93.1 | 66.6 | 72.7 | 79.9 |
+| YOLO11s fine-tuned FP16, final val pick (BoT-SORT match 0.9, agnostic NMS) | 83.9 | 90.5 | 88.1 | 65.8 | 83.2 | 89.2 | 66.2 | 69.8 | 76.3 |
+| YOLO11s fine-tuned INT8, same settings | 88.2 | 93.1 | 92.1 | 73.9 | 86.9 | 90.8 | 64.7 | 68.0 | 75.0 |
 
 Count accuracy and per-weather columns are the live pipeline output with each row's settings; event F1 re-counts
-each run's logged tracks with the default rule; tracking metrics are on the raw tracker IDs.
+each run's logged tracks with the default rule; tracking metrics use the logged IDs (after stitching when enabled).
 
 What the ablations show (details in `results/summary.md`):
 
@@ -159,13 +161,24 @@ What the ablations show (details in `results/summary.md`):
 - **Counting rules** (same tracks re-counted): the hysteresis band + 2-frame confirmation is worth +6 points
   over a naive side-change rule for COCO (85.7 -> 91.8 %) and +17 for the fine-tuned model (70.2 -> 87.5 %); a
   15 px minimum-displacement rule helps the fine-tuned model (+2.9 to +3.9) and hurts COCO (-3.2 to -3.8).
-- **Tracklet stitching** (motion + size gate, 1.5-2.5 s, optional colour histogram) changes validation counts
-  by <= 1.5 points and costs 0.2-0.3 ms per frame (20.40 -> 20.16 FPS FP16, 23.87 -> 23.46 FPS INT8). On test it
-  lowers count accuracy for the fine-tuned model (it joins fragments that were not counted before, and that
-  model already over-counts) and moves COCO by -0.7 to +0.8.
-- **Validation-based selection did not transfer**: with 326 validation crossings (56 % in one sequence) the
-  selected settings were within noise of each other, and the COCO pick (naive rule) lost 6.5 points on test.
-  The best test configuration is the default one, fixed before any test run.
+- **Tracklet stitching** (online: a new ID is re-attached to a track lost <= 1.5-2.5 s ago if it appears inside a
+  gate around the constant-velocity prediction with a similar box size; optional HSV colour-histogram check)
+  moved validation count accuracy by at most +1.5 points (colour-histogram check: no gain, measured before the fix below) and costs 0.1-0.2 ms per frame
+  (FP16 20.40 -> 20.28 FPS, INT8 23.87 -> 23.87 FPS). On test it does not help: COCO 91.5 -> 92.3 % in replay
+  (+0.8) but 85.0 % live with the val-picked naive rule; for the fine-tuned model it lowers accuracy (87.5-87.7 ->
+  75.7-84.3 % in replay), because joined fragments add crossings to a model that already over-counts and, likely, dense queues
+  give wrong joins. A first version had an ID-revival bug (the tracker re-found an ID that had already been
+  stitched, giving duplicate IDs); it was fixed and all stitching numbers here are from the fixed version (the
+  buggy runs are kept as `*.stitchbug.json`).
+- **Tracker tuning for the fine-tuned detector** (BoT-SORT buffer 60/90, match 0.9, low threshold 0.05, ByteTrack
+  variants, class-agnostic NMS; 10 configurations on validation) changed validation count accuracy by <= 2
+  points. The validation pick (BoT-SORT match 0.9) reached 83.9 % on test, below the defaults.
+- **Validation-based selection did not transfer**: with 326 validation crossings (56 % in one sequence)
+  differences of 1-2 points are noise. Both picks lost on test (COCO 91.8 -> 85.0-85.3 %, fine-tuned 87.5 ->
+  83.9 %). The best test configuration is the default one, fixed before any test run.
+- **Where the errors are** (event-level, COCO YOLO11s defaults): 1,357 of 1,468 GT crossings found (recall
+  92.4 %); 80 extra crossings: 35 with no GT box, 27 by GT vehicles whose GT track does not cross the line, 18
+  counted twice. Rain is the hardest condition for every configuration (72-84 %).
 
 ### Speed estimation
 
@@ -195,8 +208,8 @@ size as YOLO11s, so their speed is the same. With two streams decode (CPU) rathe
 
 ## Limitations
 
-- **Counting accuracy is 91.8 %, not >= 95 %.** The extra work in this repo (fine-tuning, tracker tuning,
-  stitching, rule ablations) did not beat the default COCO YOLO11s + ByteTrack + hysteresis rule on test.
+- **Counting accuracy is 91.8 %, not >= 95 %.** Fine-tuning, tracker tuning, tracklet stitching and rule
+  changes, all chosen on validation, did not beat the default COCO YOLO11s + ByteTrack + hysteresis rule on test.
 - **Line-count protocol is ours.** DETRAC has no count lines; one automatic horizontal line per sequence, GT
   crossings from GT tracks with the same rule. Crossings near frame edges or at track starts/ends are noisy,
   and the GT definition shares the default rule (which favours it in the rule ablation).

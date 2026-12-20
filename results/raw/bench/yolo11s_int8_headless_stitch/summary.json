@@ -1,39 +1,39 @@
 {
   "frames": 1800,
-  "wall_s": 80.38,
-  "fps_overall": 22.39,
-  "fps_steady": 23.46,
+  "wall_s": 79.27,
+  "fps_overall": 22.71,
+  "fps_steady": 23.87,
   "warmup_frames_excluded": 10,
   "latency_ms": {
     "read": {
-      "p50": 6.07,
-      "p95": 6.16,
-      "mean": 6.08
+      "p50": 6.04,
+      "p95": 6.13,
+      "mean": 6.04
     },
     "infer": {
-      "p50": 33.94,
-      "p95": 35.07,
-      "mean": 33.98
+      "p50": 33.36,
+      "p95": 34.38,
+      "mean": 33.39
     },
     "analytics": {
-      "p50": 2.3,
-      "p95": 3.18,
-      "mean": 2.38
+      "p50": 2.22,
+      "p95": 3.05,
+      "mean": 2.3
     },
     "annotate": {
       "p50": 0.01,
-      "p95": 0.63,
+      "p95": 0.64,
       "mean": 0.06
     },
     "write": {
       "p50": 0.0,
-      "p95": 0.83,
-      "mean": 0.13
+      "p95": 0.86,
+      "mean": 0.12
     },
     "e2e": {
-      "p50": 42.39,
-      "p95": 44.52,
-      "mean": 42.63
+      "p50": 41.74,
+      "p95": 43.59,
+      "mean": 41.9
     }
   },
   "source": {
@@ -50,7 +50,7 @@
   },
   "annotate": false,
   "save_video": false,
-  "events": 81,
+  "events": 82,
   "final_state": {
     "t": 59.97,
     "calibrated": true,
@@ -73,7 +73,7 @@
           "car": 24
         },
         "reverse": {
-          "car": 1
+          "car": 2
         }
       }
     },
@@ -132,11 +132,11 @@
         0,
         0,
         5,
-        22,
+        21,
         8,
         4,
         1,
-        1,
+        2,
         4,
         0,
         1,
@@ -148,8 +148,8 @@
     },
     "speed_stats": {
       "n": 48,
-      "median_kmh": 48.6,
-      "p85_kmh": 85.9
+      "median_kmh": 49.0,
+      "p85_kmh": 88.1
     },
     "recommendation": null
   }

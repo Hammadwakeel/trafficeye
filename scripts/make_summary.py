@@ -19,9 +19,10 @@ VARIANTS = {
     "coco_s_fp16_sel": "YOLO11s COCO FP16, val-selected (ByteTrack b90, agnostic NMS, naive rule)",
     "ft_s_fp16_sel": "YOLO11s fine-tuned FP16, val-selected (BoT-SORT, agnostic NMS)",
     "ft_s_int8_sel": "YOLO11s fine-tuned INT8, val-selected (BoT-SORT, agnostic NMS)",
-    "coco_s_fp16_stitch": "YOLO11s COCO FP16, val-selected + stitching (ByteTrack b90, naive rule, 2.5 s)",
-    "ft_s_fp16_stitch": "YOLO11s fine-tuned FP16, val-selected + stitching (BoT-SORT m0.9, min-disp, 1.5 s)",
-    "ft_s_int8_stitch": "YOLO11s fine-tuned INT8, val-selected + stitching (BoT-SORT m0.9, min-disp, 1.5 s)",
+    "coco_s_fp16_stitch": "YOLO11s COCO FP16, final val-selected (ByteTrack b90, agnostic NMS, naive rule, "
+                          "stitching 2.5 s)",
+    "ft_s_fp16_m09": "YOLO11s fine-tuned FP16, final val-selected (BoT-SORT match 0.9, agnostic NMS, no stitching)",
+    "ft_s_int8_m09": "YOLO11s fine-tuned INT8, final val-selected (BoT-SORT match 0.9, agnostic NMS, no stitching)",
 }
 WEATHERS = ["sunny", "cloudy", "rainy", "night"]
 
