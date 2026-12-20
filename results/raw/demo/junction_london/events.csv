@@ -1,0 +1,3 @@
+t,wall_time,frame,type,lane,track_id,cls,direction,speed_kmh,snapshot,detail
+8.308,1797686930.098,249,count,opposite,126,car,forward,,,
+12.079,1797686938.284,364,red_light,approach,255,car,,,snapshots/red_light_000364_id255.jpg,"{""red_for_s"": 12.01, ""signal_group"": ""main""}"

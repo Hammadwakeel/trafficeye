@@ -12,11 +12,13 @@ RAW = ROOT / "results" / "raw"
 ENGINES = ["yolo11n_fp16", "yolo11n_int8", "yolo11s_fp16", "yolo11s_int8"]
 # UA-DETRAC test-split variants (results/raw/counting_test/counting_<name>.json, tracking/mot_<name>.json)
 VARIANTS = {
-    "coco_n_fp16": "YOLO11n COCO, FP16, ByteTrack",
-    "coco_s_fp16": "YOLO11s COCO, FP16, ByteTrack",
-    "ft_s_fp16": "YOLO11s fine-tuned UA-DETRAC, FP16, ByteTrack",
-    "ft_s_fp16_botsort": "YOLO11s fine-tuned, FP16, BoT-SORT",
-    "ft_s_int8": "YOLO11s fine-tuned, INT8, ByteTrack",
+    "coco_n_fp16": "YOLO11n COCO FP16, ByteTrack (defaults)",
+    "coco_s_fp16": "YOLO11s COCO FP16, ByteTrack (defaults)",
+    "ft_s_fp16": "YOLO11s fine-tuned FP16, ByteTrack (defaults)",
+    "ft_s_fp16_botsort": "YOLO11s fine-tuned FP16, BoT-SORT",
+    "coco_s_fp16_sel": "YOLO11s COCO FP16, val-selected (ByteTrack b90, agnostic NMS, naive rule)",
+    "ft_s_fp16_sel": "YOLO11s fine-tuned FP16, val-selected (BoT-SORT, agnostic NMS)",
+    "ft_s_int8_sel": "YOLO11s fine-tuned INT8, val-selected (BoT-SORT, agnostic NMS)",
 }
 WEATHERS = ["sunny", "cloudy", "rainy", "night"]
 
@@ -111,6 +113,31 @@ def main() -> None:
                     f"{m['per_weather'][w]['HOTA']} / {m['per_weather'][w]['MOTA']} / {m['per_weather'][w]['IDF1']}"
                     if w in m["per_weather"] else "n/a" for w in WEATHERS) + " |")
         out.append("")
+
+    # counting-rule ablation (replay of the logged tracks)
+    arows = [(d, load(RAW / "ablation" / f"counting_rules_{k}.json")) for k, d in VARIANTS.items()]
+    arows = [(d, r) for d, r in arows if r]
+    if arows:
+        rules = list(arows[0][1]["results"])
+        out += ["## Counting-rule ablation (test split, same tracks re-counted offline)", "",
+                "naive = any side change counts; +hysteresis = 3 px band + 2 frames (default); +min-disp = also "
+                ">= 15 px travel across the line since first seen. Count accuracy %, predicted total in brackets "
+                "(GT 1468). The replay ignores track expiry, so it can differ from the live count by a few "
+                "crossings.", "", "| tracks from | " + " | ".join(rules) + " |", "|---|" + "---:|" * len(rules)]
+        for d, r in arows:
+            out.append(f"| {d} | " + " | ".join(f"{r['results'][x]['pooled']['count_accuracy_pct']} "
+                                                f"({r['results'][x]['pooled']['pred_total']})" for x in rules) + " |")
+        out.append("")
+
+    # validation selection
+    sel = load(RAW / "val" / "selection.json")
+    if sel:
+        out += ["## Settings chosen on the validation sequences (6 held-out train sequences, 326 crossings)", "",
+                "| run | rule | val count acc % | pred / GT | HOTA | IDF1 |", "|---|---|---:|---:|---:|---:|"]
+        for r in sorted(sel["all"], key=lambda r: (r["model"], -r["count_acc"])):
+            out.append(f"| {r['run']} | {r['rule']} | {r['count_acc']} | {r['pred']} / {r['gt']} | {r['HOTA']} | "
+                       f"{r['IDF1']} |")
+        out += ["", "Selected: " + "; ".join(f"{m}: {v['run']} + {v['rule']}" for m, v in sel["selected"].items()), ""]
 
     # mAP
     maps = []

@@ -1,0 +1,153 @@
+{
+  "frames": 1800,
+  "wall_s": 149.89,
+  "fps_overall": 12.01,
+  "fps_steady": 12.39,
+  "warmup_frames_excluded": 10,
+  "latency_ms": {
+    "read": {
+      "p50": 8.49,
+      "p95": 17.71,
+      "mean": 21.62
+    },
+    "infer": {
+      "p50": 40.65,
+      "p95": 55.58,
+      "mean": 43.39
+    },
+    "analytics": {
+      "p50": 3.37,
+      "p95": 5.02,
+      "mean": 3.56
+    },
+    "annotate": {
+      "p50": 0.02,
+      "p95": 0.71,
+      "mean": 0.08
+    },
+    "write": {
+      "p50": 0.0,
+      "p95": 0.87,
+      "mean": 12.09
+    },
+    "e2e": {
+      "p50": 52.69,
+      "p95": 105.01,
+      "mean": 80.74
+    }
+  },
+  "source": {
+    "uri": "media_in/highway_uk_1080p.mp4",
+    "fps": 30.0,
+    "width": 1920,
+    "height": 1080,
+    "reconnects": 0
+  },
+  "model": {
+    "weights": "models/yolo11s_int8.engine",
+    "imgsz": 640,
+    "conf": 0.25
+  },
+  "annotate": false,
+  "save_video": false,
+  "events": 80,
+  "final_state": {
+    "t": 59.97,
+    "calibrated": true,
+    "counts": {
+      "in-L1": {
+        "forward": {
+          "car": 27
+        },
+        "reverse": {
+          "car": 1
+        }
+      },
+      "in-L2": {
+        "forward": {
+          "car": 21
+        },
+        "reverse": {}
+      },
+      "out": {
+        "forward": {
+          "truck": 6,
+          "car": 24
+        },
+        "reverse": {}
+      }
+    },
+    "class_totals": {
+      "car": 72,
+      "truck": 6
+    },
+    "rule_totals": {
+      "wrong_way": 1
+    },
+    "queues": {
+      "in-L1": {
+        "vehicles": 1,
+        "length_m": null
+      },
+      "in-L2": {
+        "vehicles": 0,
+        "length_m": null
+      },
+      "out": {
+        "vehicles": 0,
+        "length_m": null
+      }
+    },
+    "flow_per_min": {
+      "in-L1": 27.0,
+      "in-L2": 21.0,
+      "out": 30.0
+    },
+    "signals": {},
+    "signal_mode": "none",
+    "speed_hist": {
+      "edges_kmh": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100,
+        110,
+        120,
+        130,
+        140,
+        150
+      ],
+      "counts": [
+        1,
+        0,
+        1,
+        12,
+        40,
+        9,
+        1,
+        4,
+        4,
+        2,
+        0,
+        0,
+        0,
+        1,
+        0,
+        2
+      ]
+    },
+    "speed_stats": {
+      "n": 77,
+      "median_kmh": 46.9,
+      "p85_kmh": 72.1
+    },
+    "recommendation": null
+  }
+}

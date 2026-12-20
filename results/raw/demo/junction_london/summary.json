@@ -1,0 +1,156 @@
+{
+  "frames": 602,
+  "wall_s": 46.72,
+  "fps_overall": 12.89,
+  "fps_steady": 14.08,
+  "warmup_frames_excluded": 10,
+  "latency_ms": {
+    "read": {
+      "p50": 6.5,
+      "p95": 6.9,
+      "mean": 6.55
+    },
+    "infer": {
+      "p50": 39.1,
+      "p95": 42.12,
+      "mean": 39.48
+    },
+    "analytics": {
+      "p50": 2.01,
+      "p95": 2.4,
+      "mean": 2.03
+    },
+    "annotate": {
+      "p50": 15.15,
+      "p95": 15.61,
+      "mean": 15.19
+    },
+    "write": {
+      "p50": 5.89,
+      "p95": 31.38,
+      "mean": 7.79
+    },
+    "e2e": {
+      "p50": 68.88,
+      "p95": 93.88,
+      "mean": 71.03
+    }
+  },
+  "source": {
+    "uri": "media_in/junction_london_1080p.mp4",
+    "fps": 29.97002997002997,
+    "width": 1920,
+    "height": 1080,
+    "reconnects": 0
+  },
+  "model": {
+    "weights": "models/yolo11s_fp16.engine",
+    "imgsz": 640,
+    "conf": 0.25
+  },
+  "annotate": true,
+  "save_video": true,
+  "events": 2,
+  "final_state": {
+    "t": 20.05,
+    "calibrated": false,
+    "counts": {
+      "approach": {
+        "forward": {},
+        "reverse": {}
+      },
+      "opposite": {
+        "forward": {
+          "car": 1
+        },
+        "reverse": {}
+      }
+    },
+    "class_totals": {
+      "car": 1
+    },
+    "rule_totals": {
+      "red_light": 1
+    },
+    "queues": {
+      "approach": {
+        "vehicles": 0,
+        "length_m": null
+      },
+      "opposite": {
+        "vehicles": 1,
+        "length_m": null
+      }
+    },
+    "occupancy_pct": {
+      "approach": 100.0,
+      "opposite": 99.8
+    },
+    "flow_per_min": {
+      "approach": 0.0,
+      "opposite": 3.0
+    },
+    "signals": {
+      "main": "red"
+    },
+    "signal_mode": "color",
+    "speed_hist": {
+      "edges_kmh": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100,
+        110,
+        120,
+        130,
+        140,
+        150
+      ],
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "speed_stats": {
+      "n": 0
+    },
+    "recommendation": {
+      "green_s": {
+        "approach": 10,
+        "opposite": 18.0
+      },
+      "demand": {
+        "approach": 0.0,
+        "opposite": 219.6
+      },
+      "cycle_s": 40.0,
+      "flow_ratio": {
+        "approach": 0.0,
+        "opposite": 0.122
+      },
+      "method": "webster",
+      "note": "simulation only: recommended split, not applied to any signal controller"
+    }
+  }
+}

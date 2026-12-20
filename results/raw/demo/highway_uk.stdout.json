@@ -1,0 +1,45 @@
+Creating new Ultralytics Settings v0.0.6 file ✅ 
+View Ultralytics Settings with 'yolo settings' or at '/root/.config/Ultralytics/settings.json'
+Update Settings with 'yolo settings key=value', i.e. 'yolo settings runs_dir=path/to/dir'. For help see https://docs.ultralytics.com/quickstart/#ultralytics-settings.
+Loading models/yolo11s_fp16.engine for TensorRT inference...
+[12/19/2026-13:25:48] [TRT] [I] Loaded engine size: 21 MiB
+[12/19/2026-13:25:49] [TRT] [I] [MemUsageChange] TensorRT-managed allocation in engine deserialization: CPU +0, GPU +18, now: CPU 0, GPU 18 (MiB)
+[12/19/2026-13:25:49] [TRT] [I] [MemUsageChange] TensorRT-managed allocation in IExecutionContext creation: CPU +0, GPU +17, now: CPU 0, GPU 35 (MiB)
+{
+  "frames": 1800,
+  "fps_overall": 12.56,
+  "fps_steady": 12.98,
+  "latency_ms": {
+    "read": {
+      "p50": 6.37,
+      "p95": 6.87,
+      "mean": 6.5
+    },
+    "infer": {
+      "p50": 42.7,
+      "p95": 45.64,
+      "mean": 42.96
+    },
+    "analytics": {
+      "p50": 2.87,
+      "p95": 4.27,
+      "mean": 2.97
+    },
+    "annotate": {
+      "p50": 16.49,
+      "p95": 17.27,
+      "mean": 16.55
+    },
+    "write": {
+      "p50": 6.15,
+      "p95": 31.21,
+      "mean": 8.05
+    },
+    "e2e": {
+      "p50": 75.23,
+      "p95": 98.49,
+      "mean": 77.03
+    }
+  },
+  "events": 88
+}

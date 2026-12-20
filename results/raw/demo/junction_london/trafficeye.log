@@ -1,0 +1,5 @@
+2026-12-19 13:28:24,005 INFO matplotlib.font_manager: generated new fontManager
+2026-12-19 13:28:28,442 INFO trafficeye.detector: loaded models/yolo11s_fp16.engine (imgsz 640, conf 0.25, classes ['car', 'bus', 'truck', 'motorcycle', 'bicycle', 'person'])
+2026-12-19 13:28:32,314 INFO trafficeye.annotate: writing H.264 video runs/demo/junction_london/annotated.mp4 via ffmpeg
+2026-12-19 13:28:58,284 INFO trafficeye.pipeline: red_light lane=approach track=255 cls=car t=12.08
+2026-12-19 13:29:15,439 INFO trafficeye.pipeline: done: 602 frames in 46.7 s (12.9 FPS overall)
