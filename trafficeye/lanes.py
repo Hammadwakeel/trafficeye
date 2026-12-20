@@ -29,8 +29,10 @@ class LineCrossingDetector:
     """Detects confirmed crossings of one line segment for many tracks."""
 
     def __init__(self, a: Point, b: Point, downstream_ref: Point, deadband_px: float = 3.0,
-                 confirm_frames: int = 2, margin: float = 0.15, min_displacement_px: float = 0.0) -> None:
+                 confirm_frames: int = 2, margin: float = 0.15, min_displacement_px: float = 0.0,
+                 direction_consistent: bool = False) -> None:
         self.a, self.b = a, b
+        self.direction_consistent = direction_consistent
         self.min_displacement_px = min_displacement_px
         self.deadband_px = deadband_px
         self.confirm_frames = max(1, confirm_frames)
@@ -81,6 +83,8 @@ class LineCrossingDetector:
             return 0
         if abs(d - st.first_d) < self.min_displacement_px:  # e.g. a box jittering on the line
             return 0
+        if self.direction_consistent and (d - st.first_d) * s <= 0:  # net travel since birth disagrees
+            return 0
         return 1 if s == self.downstream else -1
 
     def has_passed(self, track_id: int) -> bool:
@@ -119,14 +123,16 @@ class LaneCounter:
     """Per-lane, per-class, per-direction counts at each lane's count line."""
 
     def __init__(self, lanes: list[LaneConfig], deadband_px: float = 3.0, confirm_frames: int = 2,
-                 flow_window_s: float = 60.0, min_displacement_px: float = 0.0) -> None:
+                 flow_window_s: float = 60.0, min_displacement_px: float = 0.0,
+                 direction_consistent: bool = False) -> None:
         self.lanes: list[Lane] = []
         for lc in lanes:
             det = None
             if lc.count_line is not None:
                 det = LineCrossingDetector(lc.count_line[0], lc.count_line[1], lc.direction[1],
                                            deadband_px=deadband_px, confirm_frames=confirm_frames,
-                                           min_displacement_px=min_displacement_px)
+                                           min_displacement_px=min_displacement_px,
+                                           direction_consistent=direction_consistent)
             self.lanes.append(Lane(lc, det))
         self.counts: dict[str, dict[str, dict[str, int]]] = {
             ln.name: {"forward": defaultdict(int), "reverse": defaultdict(int)} for ln in self.lanes}  # type: ignore[misc]

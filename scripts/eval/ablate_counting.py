@@ -28,19 +28,30 @@ from eval_counting import aggregate  # noqa: E402
 from trafficeye.config import load_config  # noqa: E402
 from trafficeye.geometry import point_in_polygon  # noqa: E402
 from trafficeye.lanes import LaneCounter  # noqa: E402
+from trafficeye.stitch import TrackletStitcher  # noqa: E402
 from trafficeye.types import Track  # noqa: E402
 
 RULES = {
     "naive": {"deadband_px": 0.0, "confirm_frames": 1, "min_displacement_px": 0.0},
     "+hysteresis": {"deadband_px": 3.0, "confirm_frames": 2, "min_displacement_px": 0.0},
     "+min-disp": {"deadband_px": 3.0, "confirm_frames": 2, "min_displacement_px": 15.0},
+    "+dir": {"deadband_px": 3.0, "confirm_frames": 2, "min_displacement_px": 0.0, "direction_consistent": True},
+    "+min-disp+dir": {"deadband_px": 3.0, "confirm_frames": 2, "min_displacement_px": 15.0,
+                      "direction_consistent": True},
+}
+# tracklet-stitching settings (trafficeye.stitch.TrackletStitcher); "off" = tracker IDs as they are
+STITCH = {
+    "off": None,
+    "s1.5_g0.5": {"max_gap_s": 1.5, "gate_h": 0.5},
+    "s1.5_g1.0": {"max_gap_s": 1.5, "gate_h": 1.0},
+    "s2.5_g0.5": {"max_gap_s": 2.5, "gate_h": 0.5},
+    "s2.5_g1.0": {"max_gap_s": 2.5, "gate_h": 1.0},
 }
 
 
-def replay(cfg_path: Path, tracks_csv: Path, rule: dict) -> dict[str, int]:
+def load_frames(cfg_path: Path, tracks_csv: Path) -> tuple[dict[int, list[Track]], dict[int, float]]:
     """tracks.csv already holds only the classes the run detected (model.classes / --classes)."""
     cfg = load_config(cfg_path)
-    lc = LaneCounter(cfg.lanes, **rule)
     frames: dict[int, list[Track]] = defaultdict(list)
     times: dict[int, float] = {}
     with tracks_csv.open() as fh:
@@ -52,8 +63,15 @@ def replay(cfg_path: Path, tracks_csv: Path, rule: dict) -> dict[str, int]:
             f = int(r["frame"])
             frames[f].append(tr)
             times[f] = float(r["t"])
+    return frames, times
+
+
+def replay(cfg_path: Path, frames: dict[int, list[Track]], times: dict[int, float], rule: dict,
+           stitch: dict | None) -> dict[str, int]:
+    lc = LaneCounter(load_config(cfg_path).lanes, **rule)
+    st = TrackletStitcher(**stitch) if stitch else None
     for f in sorted(frames):
-        lc.update(times[f], frames[f])
+        lc.update(times[f], st.update(times[f], frames[f]) if st else frames[f])
     tot = lc.totals()
     return {"down": sum(sum(v["forward"].values()) for v in tot.values()),
             "up": sum(sum(v["reverse"].values()) for v in tot.values())}
@@ -66,30 +84,40 @@ def main() -> None:
     ap.add_argument("--gt", default="results/raw/counting/gt_test")
     ap.add_argument("--configs", default="configs/detrac_test")
     ap.add_argument("--out", default="results/raw/ablation")
+    ap.add_argument("--rules", nargs="+", default=list(RULES))
+    ap.add_argument("--stitch", nargs="+", default=["off"], help=f"stitching settings from {list(STITCH)}")
+    ap.add_argument("--quiet", action="store_true")
     a = ap.parse_args()
-    res: dict = {"name": a.name, "rules": RULES, "results": {}}
-    for rname, rule in RULES.items():
-        rows = []
-        for gp in sorted(Path(a.gt).glob("*.json")):
-            gt = json.loads(gp.read_text())
-            seq = gt["sequence"]
-            tp = Path(a.runs) / seq / "tracks.csv"
-            if not tp.exists():
-                continue
-            cfg = Path(a.configs) / f"{seq}.yaml"
-            pred = replay(cfg, tp, rule)
-            g = gt["counts"]
-            rows.append({"sequence": seq, "weather": gt["attributes"].get("sence_weather"), "gt": g, "pred": pred,
-                         "gt_total": g["down"] + g["up"], "pred_total": pred["down"] + pred["up"],
-                         "abs_err_total": abs(pred["down"] + pred["up"] - g["down"] - g["up"]),
-                         "abs_err_directional": abs(pred["down"] - g["down"]) + abs(pred["up"] - g["up"])})
-        res["results"][rname] = {"pooled": aggregate(rows),
-                                 "per_weather": {w: aggregate([r for r in rows if r["weather"] == w])
-                                                 for w in sorted({r["weather"] for r in rows})}}
-        p = res["results"][rname]["pooled"]
-        print(f"{a.name} {rname}: count acc {p['count_accuracy_pct']}% (pred {p['pred_total']} / gt {p['gt_total']})")
+    data = {}
+    for gp in sorted(Path(a.gt).glob("*.json")):
+        gt = json.loads(gp.read_text())
+        tp = Path(a.runs) / gt["sequence"] / "tracks.csv"
+        if tp.exists():
+            cfg = Path(a.configs) / f"{gt['sequence']}.yaml"
+            data[gt["sequence"]] = (gt, cfg, *load_frames(cfg, tp))
+    res: dict = {"name": a.name, "rules": {k: RULES[k] for k in a.rules},
+                 "stitch": {k: STITCH[k] for k in a.stitch}, "results": {}}
+    for sname in a.stitch:
+        for rname in a.rules:
+            rows = []
+            for seq, (gt, cfg, frames, times) in data.items():
+                pred = replay(cfg, frames, times, RULES[rname], STITCH[sname])
+                g = gt["counts"]
+                rows.append({"sequence": seq, "weather": gt["attributes"].get("sence_weather"), "gt": g,
+                             "pred": pred, "gt_total": g["down"] + g["up"], "pred_total": pred["down"] + pred["up"],
+                             "abs_err_total": abs(pred["down"] + pred["up"] - g["down"] - g["up"]),
+                             "abs_err_directional": abs(pred["down"] - g["down"]) + abs(pred["up"] - g["up"])})
+            key = rname if sname == "off" else f"{rname}|stitch:{sname}"
+            res["results"][key] = {"pooled": aggregate(rows),
+                                   "per_weather": {w: aggregate([r for r in rows if r["weather"] == w])
+                                                   for w in sorted({r["weather"] for r in rows})}}
+            p = res["results"][key]["pooled"]
+            if not a.quiet:
+                print(f"{a.name} {key}: count acc {p['count_accuracy_pct']}% "
+                      f"(pred {p['pred_total']} / gt {p['gt_total']})")
     Path(a.out).mkdir(parents=True, exist_ok=True)
-    (Path(a.out) / f"counting_rules_{a.name}.json").write_text(json.dumps(res, indent=2))
+    suffix = "" if a.stitch == ["off"] else "_stitch"
+    (Path(a.out) / f"counting_rules{suffix}_{a.name}.json").write_text(json.dumps(res, indent=2))
 
 
 if __name__ == "__main__":

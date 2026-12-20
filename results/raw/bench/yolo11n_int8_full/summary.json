@@ -1,39 +1,39 @@
 {
   "frames": 1800,
-  "wall_s": 123.57,
-  "fps_overall": 14.57,
-  "fps_steady": 15.12,
+  "wall_s": 121.97,
+  "fps_overall": 14.76,
+  "fps_steady": 15.23,
   "warmup_frames_excluded": 10,
   "latency_ms": {
     "read": {
-      "p50": 6.39,
-      "p95": 7.05,
-      "mean": 6.49
+      "p50": 6.52,
+      "p95": 7.15,
+      "mean": 6.65
     },
     "infer": {
-      "p50": 31.58,
-      "p95": 34.13,
-      "mean": 31.82
+      "p50": 31.55,
+      "p95": 34.17,
+      "mean": 31.81
     },
     "analytics": {
-      "p50": 2.76,
-      "p95": 3.24,
-      "mean": 2.76
+      "p50": 2.58,
+      "p95": 3.88,
+      "mean": 2.75
     },
     "annotate": {
-      "p50": 16.37,
-      "p95": 17.4,
-      "mean": 16.5
+      "p50": 16.18,
+      "p95": 16.65,
+      "mean": 16.2
     },
     "write": {
-      "p50": 6.66,
-      "p95": 31.71,
-      "mean": 8.59
+      "p50": 6.45,
+      "p95": 31.34,
+      "mean": 8.26
     },
     "e2e": {
-      "p50": 64.09,
-      "p95": 88.46,
-      "mean": 66.15
+      "p50": 63.75,
+      "p95": 87.43,
+      "mean": 65.66
     }
   },
   "source": {
@@ -50,7 +50,7 @@
   },
   "annotate": true,
   "save_video": true,
-  "events": 84,
+  "events": 80,
   "final_state": {
     "t": 59.97,
     "calibrated": true,
@@ -86,22 +86,25 @@
       "car": 72,
       "truck": 4
     },
-    "rule_totals": {
-      "wrong_way": 4
-    },
+    "rule_totals": {},
     "queues": {
       "in-L1": {
-        "vehicles": 1,
+        "vehicles": 0,
         "length_m": null
       },
       "in-L2": {
-        "vehicles": 1,
+        "vehicles": 0,
         "length_m": null
       },
       "out": {
         "vehicles": 0,
         "length_m": null
       }
+    },
+    "occupancy_pct": {
+      "in-L1": 100.0,
+      "in-L2": 100.0,
+      "out": 100.0
     },
     "flow_per_min": {
       "in-L1": 27.0,
@@ -130,28 +133,28 @@
         150
       ],
       "counts": [
+        0,
         1,
         2,
-        4,
-        14,
-        25,
-        11,
-        4,
         5,
+        18,
+        6,
         1,
-        0,
+        4,
+        1,
+        1,
         2,
-        0,
-        0,
         1,
+        1,
+        0,
         0,
         2
       ]
     },
     "speed_stats": {
-      "n": 72,
-      "median_kmh": 45.4,
-      "p85_kmh": 69.2
+      "n": 45,
+      "median_kmh": 47.3,
+      "p85_kmh": 88.9
     },
     "recommendation": null
   }

@@ -20,6 +20,7 @@ from .recommend import Recommendation, phase_map, recommend
 from .rules import RedLightRule, RuleEvent, WrongWayRule
 from .signals import SignalController
 from .speed import Calibration, SpeedEstimator
+from .stitch import TrackletStitcher
 from .types import Point, Track
 
 SPEED_BINS = list(range(0, 151, 10))  # km/h histogram edges; last bin is 140+
@@ -47,7 +48,11 @@ class TrafficAnalytics:
                                     cfg.speed.smoothing, cfg.speed.method, cfg.speed.accel_std, cfg.speed.meas_std)
         c = cfg.counting
         self.lanes = LaneCounter(cfg.lanes, deadband_px=c.deadband_px, confirm_frames=c.confirm_frames,
-                                 flow_window_s=cfg.recommend.flow_window_s, min_displacement_px=c.min_displacement_px)
+                                 flow_window_s=cfg.recommend.flow_window_s, min_displacement_px=c.min_displacement_px,
+                                 direction_consistent=c.direction_consistent)
+        sc = cfg.stitching
+        self.stitcher = (TrackletStitcher(sc.max_gap_s, sc.gate_h, sc.gate_growth, sc.size_ratio, sc.min_hist_sim)
+                         if sc.enabled else None)
         self.signals = SignalController(cfg.signals, run_dir)
         self.red_rule = RedLightRule(cfg.rules.red_light, cfg.lanes, self.to_plane, calibrated)
         self.wrong_rule = WrongWayRule(cfg.rules.wrong_way, cfg.lanes, self.to_plane, calibrated)
@@ -73,6 +78,8 @@ class TrafficAnalytics:
         self.t = t
         if self.cfg.ignore_zones:
             tracks = [tr for tr in tracks if not any(point_in_polygon(tr.anchor, z) for z in self.cfg.ignore_zones)]
+        if self.stitcher is not None:
+            tracks = self.stitcher.update(t, tracks, frame_bgr)
         res = FrameResult(t)
         res.tracks = tracks
         res.signals = self.signals.update(t, frame_bgr)
