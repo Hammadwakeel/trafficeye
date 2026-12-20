@@ -1,4 +1,4 @@
-2026-12-19 13:25:44,681 INFO matplotlib.font_manager: generated new fontManager
-2026-12-19 13:25:49,052 INFO trafficeye.detector: loaded models/yolo11s_fp16.engine (imgsz 640, conf 0.25, classes ['car', 'bus', 'truck', 'motorcycle', 'bicycle', 'person'])
-2026-12-19 13:25:52,783 INFO trafficeye.annotate: writing H.264 video runs/demo/highway_uk/annotated.mp4 via ffmpeg
-2026-12-19 13:28:12,715 INFO trafficeye.pipeline: done: 1800 frames in 143.3 s (12.6 FPS overall)
+2026-12-20 01:55:00,869 INFO matplotlib.font_manager: generated new fontManager
+2026-12-20 01:55:05,363 INFO trafficeye.detector: loaded models/yolo11s_fp16.engine (imgsz 640, conf 0.25, classes ['car', 'bus', 'truck', 'motorcycle'])
+2026-12-20 01:55:09,226 INFO trafficeye.annotate: writing H.264 video runs/demo/highway_uk/annotated.mp4 via ffmpeg
+2026-12-20 01:57:27,942 INFO trafficeye.pipeline: done: 1800 frames in 142.3 s (12.7 FPS overall)

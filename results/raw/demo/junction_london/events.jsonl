@@ -1,2 +1,2 @@
-{"wall_time": 1797686930.098, "t": 8.308, "frame": 249, "type": "count", "lane": "opposite", "track_id": 126, "cls": "car", "direction": "forward", "speed_kmh": null}
-{"wall_time": 1797686938.284, "t": 12.079, "frame": 364, "type": "red_light", "lane": "approach", "track_id": 255, "cls": "car", "speed_kmh": null, "snapshot": "snapshots/red_light_000364_id255.jpg", "detail": {"red_for_s": 12.01, "signal_group": "main"}}
+{"wall_time": 1797731885.573, "t": 8.308, "frame": 249, "type": "count", "lane": "opposite", "track_id": 126, "cls": "car", "direction": "forward", "speed_kmh": null}
+{"wall_time": 1797731893.825, "t": 12.079, "frame": 364, "type": "red_light", "lane": "approach", "track_id": 255, "cls": "car", "speed_kmh": null, "snapshot": "snapshots/red_light_000364_id255.jpg", "detail": {"red_for_s": 12.01, "signal_group": "main"}}

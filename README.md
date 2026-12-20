@@ -86,15 +86,15 @@ rejected. Full reference: [`docs/CONFIG.md`](docs/CONFIG.md); examples in [`conf
 
 | feature | method |
 |---|---|
-| detection | YOLO11n or YOLO11s (COCO classes car, bus, truck, motorcycle, bicycle, person), TensorRT FP16 or INT8, 640x640 |
-| tracking | ByteTrack (Ultralytics implementation) |
-| lane counting | box bottom-centre crosses the lane's count line; 3 px dead band and 2-frame confirmation against jitter; forward / reverse by the lane's direction vector; one count per track and direction |
-| speed | least-squares velocity of the bottom-centre mapped to metres by a homography fitted to >= 4 road points, 1 s window, EMA smoothing, implausible jumps rejected |
-| queue | vehicles in the lane that stayed below 5 km/h for >= 1 s; length = farthest queued vehicle from the stop line (metres when calibrated) |
-| signal state | `schedule` (fixed-time plan from the config), `manual` (REST API / controller integration), or `color` (HSV colour detection in a signal-head ROI with 3-frame persistence) |
-| red-light rule | vehicle observed before the stop line, then past it for >= 3 frames and >= 1 m (or px) while its group had been red for >= `grace_s`; signal state sampled at the first frame past the line; yellow never counts |
-| wrong-way rule | velocity against the lane direction (cos < -0.5) for >= 1 s and >= 3 m |
-| green split | proportional (Webster-style) share of the effective green by demand = queue + flow (veh/min), clamped to min/max green. **Simulation output only.** |
+| detection | YOLO11n / YOLO11s, COCO weights (car, bus, truck, motorcycle, bicycle, person) or YOLO11s fine-tuned on UA-DETRAC (car, bus, van, others); TensorRT FP16 or INT8, 640x640; optional class-agnostic NMS |
+| tracking | ByteTrack or BoT-SORT (Ultralytics implementations); tracker YAMLs in `configs/trackers/` |
+| lane counting | box bottom-centre crosses the lane's count line; side is first fixed when the track appears, a 3 px hysteresis band and 2-frame confirmation reject jitter, optional minimum travel across the line; forward / reverse from the lane's direction vector; one count per track and direction (`counting:` section) |
+| speed | homography from >= 4 road points (lane-marking geometry, normalised DLT, held-out distance checks), constant-velocity Kalman filter on the ground point in metres, only inside the calibrated zone (convex hull of the points, +10 %) |
+| queue and occupancy | vehicles in the lane below 5 km/h for >= 1 s; queue length = farthest queued vehicle from the stop line (metres when calibrated); time occupancy % per lane over 60 s |
+| signal state | `schedule` (fixed-time plan), `manual` (REST API / controller integration), or `color` (HSV classifier on a signal-head ROI, 3-frame persistence; a heuristic, not a trained model) |
+| red-light rule | vehicle seen before the stop line, then past it for >= 3 frames and >= 1 m (or px) while its group had been red for >= `grace_s`; state sampled at the first frame past the line; yellow never counts |
+| wrong-way rule | ground-plane velocity against the lane direction (cos < -0.5) for >= 1 s and >= 3 m, inside the speed zone; a rigid-motion check rejects boxes whose bottom edge moves while the top does not (occlusion) |
+| signal plan | Webster cycle C0 = (1.5 L + 5) / (1 - Y) from per-approach flow ratios (flow / saturation flow), clamped to min/max cycle; green split proportional to flow ratio, queue-weighted. **Recommendation only, never sent to a controller.** |
 
 ## Results
 
@@ -106,7 +106,7 @@ rejected. Full reference: [`docs/CONFIG.md`](docs/CONFIG.md); examples in [`conf
 
 ## Tests and CI
 
-`pytest` runs 39 CPU-only tests (no GPU, no detector): geometry and lane counting with jitter, homography
+`pytest` runs 47 CPU-only tests (no GPU, no detector): geometry and lane counting with jitter, homography
 recovery and speed on a synthetic camera (exact and with 2 px noise), red-light and wrong-way rules
 (green / yellow / grace period / jitter at the line / first-seen-past-line / pedestrians), queues and the
 green split, signal providers and colour classification, config validation, and an end-to-end pipeline

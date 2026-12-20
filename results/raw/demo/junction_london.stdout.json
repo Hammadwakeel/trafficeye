@@ -2,43 +2,43 @@ Creating new Ultralytics Settings v0.0.6 file ✅
 View Ultralytics Settings with 'yolo settings' or at '/root/.config/Ultralytics/settings.json'
 Update Settings with 'yolo settings key=value', i.e. 'yolo settings runs_dir=path/to/dir'. For help see https://docs.ultralytics.com/quickstart/#ultralytics-settings.
 Loading models/yolo11s_fp16.engine for TensorRT inference...
-[12/19/2026-13:28:28] [TRT] [I] Loaded engine size: 21 MiB
-[12/19/2026-13:28:28] [TRT] [I] [MemUsageChange] TensorRT-managed allocation in engine deserialization: CPU +0, GPU +18, now: CPU 0, GPU 18 (MiB)
-[12/19/2026-13:28:28] [TRT] [I] [MemUsageChange] TensorRT-managed allocation in IExecutionContext creation: CPU +0, GPU +17, now: CPU 0, GPU 35 (MiB)
+[12/20/2026-01:57:43] [TRT] [I] Loaded engine size: 21 MiB
+[12/20/2026-01:57:43] [TRT] [I] [MemUsageChange] TensorRT-managed allocation in engine deserialization: CPU +0, GPU +18, now: CPU 0, GPU 18 (MiB)
+[12/20/2026-01:57:43] [TRT] [I] [MemUsageChange] TensorRT-managed allocation in IExecutionContext creation: CPU +0, GPU +17, now: CPU 0, GPU 35 (MiB)
 {
   "frames": 602,
-  "fps_overall": 12.89,
-  "fps_steady": 14.08,
+  "fps_overall": 12.8,
+  "fps_steady": 13.99,
   "latency_ms": {
     "read": {
-      "p50": 6.5,
-      "p95": 6.9,
-      "mean": 6.55
+      "p50": 6.47,
+      "p95": 7.4,
+      "mean": 6.6
     },
     "infer": {
-      "p50": 39.1,
-      "p95": 42.12,
-      "mean": 39.48
+      "p50": 38.98,
+      "p95": 41.27,
+      "mean": 39.25
     },
     "analytics": {
-      "p50": 2.01,
-      "p95": 2.4,
-      "mean": 2.03
+      "p50": 2.04,
+      "p95": 2.42,
+      "mean": 2.08
     },
     "annotate": {
-      "p50": 15.15,
-      "p95": 15.61,
-      "mean": 15.19
+      "p50": 15.2,
+      "p95": 15.79,
+      "mean": 15.25
     },
     "write": {
-      "p50": 5.89,
-      "p95": 31.38,
-      "mean": 7.79
+      "p50": 6.29,
+      "p95": 32.23,
+      "mean": 8.32
     },
     "e2e": {
-      "p50": 68.88,
-      "p95": 93.88,
-      "mean": 71.03
+      "p50": 69.19,
+      "p95": 95.53,
+      "mean": 71.5
     }
   },
   "events": 2

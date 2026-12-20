@@ -1,39 +1,39 @@
 {
   "frames": 1800,
-  "wall_s": 158.34,
-  "fps_overall": 11.37,
-  "fps_steady": 11.7,
+  "wall_s": 102.13,
+  "fps_overall": 17.62,
+  "fps_steady": 18.37,
   "warmup_frames_excluded": 10,
   "latency_ms": {
     "read": {
-      "p50": 9.11,
-      "p95": 19.86,
-      "mean": 17.42
+      "p50": 6.54,
+      "p95": 14.08,
+      "mean": 7.82
     },
     "infer": {
-      "p50": 57.03,
-      "p95": 80.67,
-      "mean": 57.49
+      "p50": 45.28,
+      "p95": 48.69,
+      "mean": 43.8
     },
     "analytics": {
-      "p50": 4.73,
-      "p95": 6.63,
-      "mean": 4.83
+      "p50": 2.57,
+      "p95": 3.92,
+      "mean": 2.67
     },
     "annotate": {
-      "p50": 0.02,
-      "p95": 0.76,
-      "mean": 0.08
+      "p50": 0.01,
+      "p95": 0.65,
+      "mean": 0.07
     },
     "write": {
       "p50": 0.0,
-      "p95": 0.89,
-      "mean": 5.66
+      "p95": 0.9,
+      "mean": 0.07
     },
     "e2e": {
-      "p50": 71.6,
-      "p95": 113.84,
-      "mean": 85.48
+      "p50": 55.11,
+      "p95": 60.0,
+      "mean": 54.43
     }
   },
   "source": {
@@ -50,7 +50,7 @@
   },
   "annotate": false,
   "save_video": false,
-  "events": 90,
+  "events": 80,
   "final_state": {
     "t": 59.97,
     "calibrated": true,
@@ -58,7 +58,6 @@
       "in-L1": {
         "forward": {
           "car": 27,
-          "person": 3,
           "truck": 1
         },
         "reverse": {}
@@ -66,8 +65,7 @@
       "in-L2": {
         "forward": {
           "car": 20,
-          "truck": 1,
-          "person": 5
+          "truck": 1
         },
         "reverse": {}
       },
@@ -83,19 +81,16 @@
     },
     "class_totals": {
       "car": 71,
-      "truck": 8,
-      "person": 8
+      "truck": 8
     },
-    "rule_totals": {
-      "wrong_way": 2
-    },
+    "rule_totals": {},
     "queues": {
       "in-L1": {
-        "vehicles": 1,
+        "vehicles": 0,
         "length_m": null
       },
       "in-L2": {
-        "vehicles": 1,
+        "vehicles": 0,
         "length_m": null
       },
       "out": {
@@ -103,9 +98,14 @@
         "length_m": null
       }
     },
+    "occupancy_pct": {
+      "in-L1": 100.0,
+      "in-L2": 100.0,
+      "out": 100.0
+    },
     "flow_per_min": {
-      "in-L1": 31.0,
-      "in-L2": 26.0,
+      "in-L1": 28.0,
+      "in-L2": 21.0,
       "out": 30.0
     },
     "signals": {},
@@ -130,28 +130,28 @@
         150
       ],
       "counts": [
-        3,
+        0,
+        0,
         1,
-        1,
-        15,
-        34,
-        17,
         5,
-        4,
+        23,
+        7,
         2,
-        1,
-        2,
+        3,
+        3,
+        3,
         0,
         0,
         1,
+        0,
         0,
         1
       ]
     },
     "speed_stats": {
-      "n": 87,
-      "median_kmh": 46.7,
-      "p85_kmh": 69.1
+      "n": 49,
+      "median_kmh": 47.7,
+      "p85_kmh": 80.5
     },
     "recommendation": null
   }
