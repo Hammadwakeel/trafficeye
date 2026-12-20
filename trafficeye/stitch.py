@@ -126,9 +126,12 @@ class TrackletStitcher:
         # 2. rewrite IDs, update histories
         out: list[Track] = []
         present: set[int] = set()
+        raw_ids = {tr.track_id for tr in tracks}
         for tr in tracks:
             cid = self.alias.get(tr.track_id, tr.track_id)
-            if cid in present:  # the old fragment is still alive: keep the new ID separate
+            # the tracker revived the old ID itself (still inside its own buffer) or both are visible:
+            # the old ID keeps its identity and the new ID becomes a separate track again
+            if cid != tr.track_id and (cid in raw_ids or cid in present):
                 cid = tr.track_id
                 self.alias.pop(tr.track_id, None)
             present.add(cid)

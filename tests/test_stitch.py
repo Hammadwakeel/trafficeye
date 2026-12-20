@@ -63,3 +63,21 @@ def test_direction_consistent_rule() -> None:
     # born below the line, drifts up across it and back down: the down-crossing has no net downward travel
     out = [det.update(1, (100, y)) for y in [110, 104, 96, 90, 104, 108]]
     assert 1 not in out
+
+
+def test_revived_old_id_never_duplicates() -> None:
+    # tracker loses id 1, gives id 5 (stitched to 1), then revives id 1 while 5 is still alive
+    st = TrackletStitcher(max_gap_s=2.5)
+    t = 0.0
+    for k in range(5):
+        st.update(t, [box(1, 100, 100 + 4 * k)])
+        t += 0.04
+    st.update(t, [])
+    t += 0.04
+    assert st.update(t, [box(5, 100, 124)])[0].track_id == 1
+    t += 0.04
+    out = st.update(t, [box(1, 100, 128), box(5, 100, 129)])
+    assert sorted(tr.track_id for tr in out) == [1, 5]
+    t += 0.04
+    out = st.update(t, [box(5, 100, 133), box(1, 100, 132)])  # order must not matter
+    assert sorted(tr.track_id for tr in out) == [1, 5]

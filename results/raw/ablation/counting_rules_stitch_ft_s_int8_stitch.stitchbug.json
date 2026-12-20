@@ -1,0 +1,699 @@
+{
+  "name": "ft_s_int8_stitch",
+  "rules": {
+    "naive": {
+      "deadband_px": 0.0,
+      "confirm_frames": 1,
+      "min_displacement_px": 0.0
+    },
+    "+hysteresis": {
+      "deadband_px": 3.0,
+      "confirm_frames": 2,
+      "min_displacement_px": 0.0
+    },
+    "+min-disp": {
+      "deadband_px": 3.0,
+      "confirm_frames": 2,
+      "min_displacement_px": 15.0
+    }
+  },
+  "stitch": {
+    "off": null,
+    "s1.5_g1.0": {
+      "max_gap_s": 1.5,
+      "gate_h": 1.0
+    },
+    "s2.5_g1.0": {
+      "max_gap_s": 2.5,
+      "gate_h": 1.0
+    }
+  },
+  "results": {
+    "naive": {
+      "pooled": {
+        "sequences": 40,
+        "gt_total": 1468,
+        "pred_total": 1750,
+        "wape_total_pct": 21.93,
+        "wape_directional_pct": 24.39,
+        "count_accuracy_pct": 75.61,
+        "down_gt": 913,
+        "down_pred": 1033,
+        "down_accuracy_pct": 79.41,
+        "up_gt": 555,
+        "up_pred": 717,
+        "up_accuracy_pct": 69.37
+      },
+      "per_weather": {
+        "cloudy": {
+          "sequences": 11,
+          "gt_total": 470,
+          "pred_total": 507,
+          "wape_total_pct": 14.68,
+          "wape_directional_pct": 17.23,
+          "count_accuracy_pct": 82.77,
+          "down_gt": 283,
+          "down_pred": 285,
+          "down_accuracy_pct": 85.87,
+          "up_gt": 187,
+          "up_pred": 222,
+          "up_accuracy_pct": 78.07
+        },
+        "night": {
+          "sequences": 12,
+          "gt_total": 374,
+          "pred_total": 428,
+          "wape_total_pct": 16.04,
+          "wape_directional_pct": 21.39,
+          "count_accuracy_pct": 78.61,
+          "down_gt": 214,
+          "down_pred": 238,
+          "down_accuracy_pct": 77.57,
+          "up_gt": 160,
+          "up_pred": 190,
+          "up_accuracy_pct": 80.0
+        },
+        "rainy": {
+          "sequences": 9,
+          "gt_total": 234,
+          "pred_total": 356,
+          "wape_total_pct": 52.14,
+          "wape_directional_pct": 52.14,
+          "count_accuracy_pct": 47.86,
+          "down_gt": 138,
+          "down_pred": 207,
+          "down_accuracy_pct": 50.0,
+          "up_gt": 96,
+          "up_pred": 149,
+          "up_accuracy_pct": 44.79
+        },
+        "sunny": {
+          "sequences": 8,
+          "gt_total": 390,
+          "pred_total": 459,
+          "wape_total_pct": 18.21,
+          "wape_directional_pct": 19.23,
+          "count_accuracy_pct": 80.77,
+          "down_gt": 278,
+          "down_pred": 303,
+          "down_accuracy_pct": 88.85,
+          "up_gt": 112,
+          "up_pred": 156,
+          "up_accuracy_pct": 60.71
+        }
+      }
+    },
+    "+hysteresis": {
+      "pooled": {
+        "sequences": 40,
+        "gt_total": 1468,
+        "pred_total": 1536,
+        "wape_total_pct": 11.44,
+        "wape_directional_pct": 13.08,
+        "count_accuracy_pct": 86.92,
+        "down_gt": 913,
+        "down_pred": 944,
+        "down_accuracy_pct": 86.75,
+        "up_gt": 555,
+        "up_pred": 592,
+        "up_accuracy_pct": 87.21
+      },
+      "per_weather": {
+        "cloudy": {
+          "sequences": 11,
+          "gt_total": 470,
+          "pred_total": 463,
+          "wape_total_pct": 7.45,
+          "wape_directional_pct": 8.72,
+          "count_accuracy_pct": 91.28,
+          "down_gt": 283,
+          "down_pred": 271,
+          "down_accuracy_pct": 90.81,
+          "up_gt": 187,
+          "up_pred": 192,
+          "up_accuracy_pct": 91.98
+        },
+        "night": {
+          "sequences": 12,
+          "gt_total": 374,
+          "pred_total": 359,
+          "wape_total_pct": 8.82,
+          "wape_directional_pct": 13.1,
+          "count_accuracy_pct": 86.9,
+          "down_gt": 214,
+          "down_pred": 205,
+          "down_accuracy_pct": 83.64,
+          "up_gt": 160,
+          "up_pred": 154,
+          "up_accuracy_pct": 91.25
+        },
+        "rainy": {
+          "sequences": 9,
+          "gt_total": 234,
+          "pred_total": 306,
+          "wape_total_pct": 30.77,
+          "wape_directional_pct": 30.77,
+          "count_accuracy_pct": 69.23,
+          "down_gt": 138,
+          "down_pred": 181,
+          "down_accuracy_pct": 68.84,
+          "up_gt": 96,
+          "up_pred": 125,
+          "up_accuracy_pct": 69.79
+        },
+        "sunny": {
+          "sequences": 8,
+          "gt_total": 390,
+          "pred_total": 408,
+          "wape_total_pct": 7.18,
+          "wape_directional_pct": 7.69,
+          "count_accuracy_pct": 92.31,
+          "down_gt": 278,
+          "down_pred": 287,
+          "down_accuracy_pct": 93.88,
+          "up_gt": 112,
+          "up_pred": 121,
+          "up_accuracy_pct": 88.39
+        }
+      }
+    },
+    "+min-disp": {
+      "pooled": {
+        "sequences": 40,
+        "gt_total": 1468,
+        "pred_total": 1442,
+        "wape_total_pct": 10.76,
+        "wape_directional_pct": 12.67,
+        "count_accuracy_pct": 87.33,
+        "down_gt": 913,
+        "down_pred": 900,
+        "down_accuracy_pct": 86.53,
+        "up_gt": 555,
+        "up_pred": 542,
+        "up_accuracy_pct": 88.65
+      },
+      "per_weather": {
+        "cloudy": {
+          "sequences": 11,
+          "gt_total": 470,
+          "pred_total": 441,
+          "wape_total_pct": 7.45,
+          "wape_directional_pct": 9.15,
+          "count_accuracy_pct": 90.85,
+          "down_gt": 283,
+          "down_pred": 259,
+          "down_accuracy_pct": 88.69,
+          "up_gt": 187,
+          "up_pred": 182,
+          "up_accuracy_pct": 94.12
+        },
+        "night": {
+          "sequences": 12,
+          "gt_total": 374,
+          "pred_total": 331,
+          "wape_total_pct": 13.1,
+          "wape_directional_pct": 15.24,
+          "count_accuracy_pct": 84.76,
+          "down_gt": 214,
+          "down_pred": 193,
+          "down_accuracy_pct": 84.58,
+          "up_gt": 160,
+          "up_pred": 138,
+          "up_accuracy_pct": 85.0
+        },
+        "rainy": {
+          "sequences": 9,
+          "gt_total": 234,
+          "pred_total": 282,
+          "wape_total_pct": 23.08,
+          "wape_directional_pct": 23.93,
+          "count_accuracy_pct": 76.07,
+          "down_gt": 138,
+          "down_pred": 174,
+          "down_accuracy_pct": 72.46,
+          "up_gt": 96,
+          "up_pred": 108,
+          "up_accuracy_pct": 81.25
+        },
+        "sunny": {
+          "sequences": 8,
+          "gt_total": 390,
+          "pred_total": 388,
+          "wape_total_pct": 5.13,
+          "wape_directional_pct": 7.69,
+          "count_accuracy_pct": 92.31,
+          "down_gt": 278,
+          "down_pred": 274,
+          "down_accuracy_pct": 92.81,
+          "up_gt": 112,
+          "up_pred": 114,
+          "up_accuracy_pct": 91.07
+        }
+      }
+    },
+    "naive|stitch:s1.5_g1.0": {
+      "pooled": {
+        "sequences": 40,
+        "gt_total": 1468,
+        "pred_total": 1750,
+        "wape_total_pct": 21.93,
+        "wape_directional_pct": 24.52,
+        "count_accuracy_pct": 75.48,
+        "down_gt": 913,
+        "down_pred": 1032,
+        "down_accuracy_pct": 79.3,
+        "up_gt": 555,
+        "up_pred": 718,
+        "up_accuracy_pct": 69.19
+      },
+      "per_weather": {
+        "cloudy": {
+          "sequences": 11,
+          "gt_total": 470,
+          "pred_total": 507,
+          "wape_total_pct": 14.68,
+          "wape_directional_pct": 17.23,
+          "count_accuracy_pct": 82.77,
+          "down_gt": 283,
+          "down_pred": 285,
+          "down_accuracy_pct": 85.87,
+          "up_gt": 187,
+          "up_pred": 222,
+          "up_accuracy_pct": 78.07
+        },
+        "night": {
+          "sequences": 12,
+          "gt_total": 374,
+          "pred_total": 428,
+          "wape_total_pct": 16.04,
+          "wape_directional_pct": 21.93,
+          "count_accuracy_pct": 78.07,
+          "down_gt": 214,
+          "down_pred": 237,
+          "down_accuracy_pct": 77.1,
+          "up_gt": 160,
+          "up_pred": 191,
+          "up_accuracy_pct": 79.38
+        },
+        "rainy": {
+          "sequences": 9,
+          "gt_total": 234,
+          "pred_total": 356,
+          "wape_total_pct": 52.14,
+          "wape_directional_pct": 52.14,
+          "count_accuracy_pct": 47.86,
+          "down_gt": 138,
+          "down_pred": 207,
+          "down_accuracy_pct": 50.0,
+          "up_gt": 96,
+          "up_pred": 149,
+          "up_accuracy_pct": 44.79
+        },
+        "sunny": {
+          "sequences": 8,
+          "gt_total": 390,
+          "pred_total": 459,
+          "wape_total_pct": 18.21,
+          "wape_directional_pct": 19.23,
+          "count_accuracy_pct": 80.77,
+          "down_gt": 278,
+          "down_pred": 303,
+          "down_accuracy_pct": 88.85,
+          "up_gt": 112,
+          "up_pred": 156,
+          "up_accuracy_pct": 60.71
+        }
+      }
+    },
+    "+hysteresis|stitch:s1.5_g1.0": {
+      "pooled": {
+        "sequences": 40,
+        "gt_total": 1468,
+        "pred_total": 1536,
+        "wape_total_pct": 11.44,
+        "wape_directional_pct": 13.22,
+        "count_accuracy_pct": 86.78,
+        "down_gt": 913,
+        "down_pred": 943,
+        "down_accuracy_pct": 86.64,
+        "up_gt": 555,
+        "up_pred": 593,
+        "up_accuracy_pct": 87.03
+      },
+      "per_weather": {
+        "cloudy": {
+          "sequences": 11,
+          "gt_total": 470,
+          "pred_total": 463,
+          "wape_total_pct": 7.45,
+          "wape_directional_pct": 8.72,
+          "count_accuracy_pct": 91.28,
+          "down_gt": 283,
+          "down_pred": 271,
+          "down_accuracy_pct": 90.81,
+          "up_gt": 187,
+          "up_pred": 192,
+          "up_accuracy_pct": 91.98
+        },
+        "night": {
+          "sequences": 12,
+          "gt_total": 374,
+          "pred_total": 359,
+          "wape_total_pct": 8.82,
+          "wape_directional_pct": 13.64,
+          "count_accuracy_pct": 86.36,
+          "down_gt": 214,
+          "down_pred": 204,
+          "down_accuracy_pct": 83.18,
+          "up_gt": 160,
+          "up_pred": 155,
+          "up_accuracy_pct": 90.62
+        },
+        "rainy": {
+          "sequences": 9,
+          "gt_total": 234,
+          "pred_total": 306,
+          "wape_total_pct": 30.77,
+          "wape_directional_pct": 30.77,
+          "count_accuracy_pct": 69.23,
+          "down_gt": 138,
+          "down_pred": 181,
+          "down_accuracy_pct": 68.84,
+          "up_gt": 96,
+          "up_pred": 125,
+          "up_accuracy_pct": 69.79
+        },
+        "sunny": {
+          "sequences": 8,
+          "gt_total": 390,
+          "pred_total": 408,
+          "wape_total_pct": 7.18,
+          "wape_directional_pct": 7.69,
+          "count_accuracy_pct": 92.31,
+          "down_gt": 278,
+          "down_pred": 287,
+          "down_accuracy_pct": 93.88,
+          "up_gt": 112,
+          "up_pred": 121,
+          "up_accuracy_pct": 88.39
+        }
+      }
+    },
+    "+min-disp|stitch:s1.5_g1.0": {
+      "pooled": {
+        "sequences": 40,
+        "gt_total": 1468,
+        "pred_total": 1441,
+        "wape_total_pct": 10.69,
+        "wape_directional_pct": 12.74,
+        "count_accuracy_pct": 87.26,
+        "down_gt": 913,
+        "down_pred": 899,
+        "down_accuracy_pct": 86.42,
+        "up_gt": 555,
+        "up_pred": 542,
+        "up_accuracy_pct": 88.65
+      },
+      "per_weather": {
+        "cloudy": {
+          "sequences": 11,
+          "gt_total": 470,
+          "pred_total": 441,
+          "wape_total_pct": 7.45,
+          "wape_directional_pct": 9.15,
+          "count_accuracy_pct": 90.85,
+          "down_gt": 283,
+          "down_pred": 259,
+          "down_accuracy_pct": 88.69,
+          "up_gt": 187,
+          "up_pred": 182,
+          "up_accuracy_pct": 94.12
+        },
+        "night": {
+          "sequences": 12,
+          "gt_total": 374,
+          "pred_total": 331,
+          "wape_total_pct": 13.1,
+          "wape_directional_pct": 15.78,
+          "count_accuracy_pct": 84.22,
+          "down_gt": 214,
+          "down_pred": 192,
+          "down_accuracy_pct": 84.11,
+          "up_gt": 160,
+          "up_pred": 139,
+          "up_accuracy_pct": 84.38
+        },
+        "rainy": {
+          "sequences": 9,
+          "gt_total": 234,
+          "pred_total": 281,
+          "wape_total_pct": 22.65,
+          "wape_directional_pct": 23.5,
+          "count_accuracy_pct": 76.5,
+          "down_gt": 138,
+          "down_pred": 174,
+          "down_accuracy_pct": 72.46,
+          "up_gt": 96,
+          "up_pred": 107,
+          "up_accuracy_pct": 82.29
+        },
+        "sunny": {
+          "sequences": 8,
+          "gt_total": 390,
+          "pred_total": 388,
+          "wape_total_pct": 5.13,
+          "wape_directional_pct": 7.69,
+          "count_accuracy_pct": 92.31,
+          "down_gt": 278,
+          "down_pred": 274,
+          "down_accuracy_pct": 92.81,
+          "up_gt": 112,
+          "up_pred": 114,
+          "up_accuracy_pct": 91.07
+        }
+      }
+    },
+    "naive|stitch:s2.5_g1.0": {
+      "pooled": {
+        "sequences": 40,
+        "gt_total": 1468,
+        "pred_total": 1765,
+        "wape_total_pct": 22.41,
+        "wape_directional_pct": 25.0,
+        "count_accuracy_pct": 75.0,
+        "down_gt": 913,
+        "down_pred": 1035,
+        "down_accuracy_pct": 79.63,
+        "up_gt": 555,
+        "up_pred": 730,
+        "up_accuracy_pct": 67.39
+      },
+      "per_weather": {
+        "cloudy": {
+          "sequences": 11,
+          "gt_total": 470,
+          "pred_total": 511,
+          "wape_total_pct": 14.26,
+          "wape_directional_pct": 16.81,
+          "count_accuracy_pct": 83.19,
+          "down_gt": 283,
+          "down_pred": 290,
+          "down_accuracy_pct": 86.22,
+          "up_gt": 187,
+          "up_pred": 221,
+          "up_accuracy_pct": 78.61
+        },
+        "night": {
+          "sequences": 12,
+          "gt_total": 374,
+          "pred_total": 429,
+          "wape_total_pct": 15.78,
+          "wape_directional_pct": 21.12,
+          "count_accuracy_pct": 78.88,
+          "down_gt": 214,
+          "down_pred": 237,
+          "down_accuracy_pct": 78.04,
+          "up_gt": 160,
+          "up_pred": 192,
+          "up_accuracy_pct": 80.0
+        },
+        "rainy": {
+          "sequences": 9,
+          "gt_total": 234,
+          "pred_total": 366,
+          "wape_total_pct": 56.41,
+          "wape_directional_pct": 56.41,
+          "count_accuracy_pct": 43.59,
+          "down_gt": 138,
+          "down_pred": 210,
+          "down_accuracy_pct": 47.83,
+          "up_gt": 96,
+          "up_pred": 156,
+          "up_accuracy_pct": 37.5
+        },
+        "sunny": {
+          "sequences": 8,
+          "gt_total": 390,
+          "pred_total": 459,
+          "wape_total_pct": 18.21,
+          "wape_directional_pct": 19.74,
+          "count_accuracy_pct": 80.26,
+          "down_gt": 278,
+          "down_pred": 298,
+          "down_accuracy_pct": 89.93,
+          "up_gt": 112,
+          "up_pred": 161,
+          "up_accuracy_pct": 56.25
+        }
+      }
+    },
+    "+hysteresis|stitch:s2.5_g1.0": {
+      "pooled": {
+        "sequences": 40,
+        "gt_total": 1468,
+        "pred_total": 1550,
+        "wape_total_pct": 12.26,
+        "wape_directional_pct": 13.62,
+        "count_accuracy_pct": 86.38,
+        "down_gt": 913,
+        "down_pred": 948,
+        "down_accuracy_pct": 86.75,
+        "up_gt": 555,
+        "up_pred": 602,
+        "up_accuracy_pct": 85.77
+      },
+      "per_weather": {
+        "cloudy": {
+          "sequences": 11,
+          "gt_total": 470,
+          "pred_total": 465,
+          "wape_total_pct": 7.45,
+          "wape_directional_pct": 8.72,
+          "count_accuracy_pct": 91.28,
+          "down_gt": 283,
+          "down_pred": 274,
+          "down_accuracy_pct": 91.17,
+          "up_gt": 187,
+          "up_pred": 191,
+          "up_accuracy_pct": 91.44
+        },
+        "night": {
+          "sequences": 12,
+          "gt_total": 374,
+          "pred_total": 365,
+          "wape_total_pct": 9.89,
+          "wape_directional_pct": 13.1,
+          "count_accuracy_pct": 86.9,
+          "down_gt": 214,
+          "down_pred": 207,
+          "down_accuracy_pct": 83.64,
+          "up_gt": 160,
+          "up_pred": 158,
+          "up_accuracy_pct": 91.25
+        },
+        "rainy": {
+          "sequences": 9,
+          "gt_total": 234,
+          "pred_total": 314,
+          "wape_total_pct": 34.19,
+          "wape_directional_pct": 34.19,
+          "count_accuracy_pct": 65.81,
+          "down_gt": 138,
+          "down_pred": 184,
+          "down_accuracy_pct": 66.67,
+          "up_gt": 96,
+          "up_pred": 130,
+          "up_accuracy_pct": 64.58
+        },
+        "sunny": {
+          "sequences": 8,
+          "gt_total": 390,
+          "pred_total": 406,
+          "wape_total_pct": 7.18,
+          "wape_directional_pct": 7.69,
+          "count_accuracy_pct": 92.31,
+          "down_gt": 278,
+          "down_pred": 283,
+          "down_accuracy_pct": 94.6,
+          "up_gt": 112,
+          "up_pred": 123,
+          "up_accuracy_pct": 86.61
+        }
+      }
+    },
+    "+min-disp|stitch:s2.5_g1.0": {
+      "pooled": {
+        "sequences": 40,
+        "gt_total": 1468,
+        "pred_total": 1454,
+        "wape_total_pct": 10.9,
+        "wape_directional_pct": 12.94,
+        "count_accuracy_pct": 87.06,
+        "down_gt": 913,
+        "down_pred": 902,
+        "down_accuracy_pct": 86.09,
+        "up_gt": 555,
+        "up_pred": 552,
+        "up_accuracy_pct": 88.65
+      },
+      "per_weather": {
+        "cloudy": {
+          "sequences": 11,
+          "gt_total": 470,
+          "pred_total": 442,
+          "wape_total_pct": 6.81,
+          "wape_directional_pct": 8.51,
+          "count_accuracy_pct": 91.49,
+          "down_gt": 283,
+          "down_pred": 260,
+          "down_accuracy_pct": 89.75,
+          "up_gt": 187,
+          "up_pred": 182,
+          "up_accuracy_pct": 94.12
+        },
+        "night": {
+          "sequences": 12,
+          "gt_total": 374,
+          "pred_total": 337,
+          "wape_total_pct": 13.1,
+          "wape_directional_pct": 15.78,
+          "count_accuracy_pct": 84.22,
+          "down_gt": 214,
+          "down_pred": 195,
+          "down_accuracy_pct": 82.71,
+          "up_gt": 160,
+          "up_pred": 142,
+          "up_accuracy_pct": 86.25
+        },
+        "rainy": {
+          "sequences": 9,
+          "gt_total": 234,
+          "pred_total": 289,
+          "wape_total_pct": 26.07,
+          "wape_directional_pct": 27.78,
+          "count_accuracy_pct": 72.22,
+          "down_gt": 138,
+          "down_pred": 177,
+          "down_accuracy_pct": 68.84,
+          "up_gt": 96,
+          "up_pred": 112,
+          "up_accuracy_pct": 77.08
+        },
+        "sunny": {
+          "sequences": 8,
+          "gt_total": 390,
+          "pred_total": 386,
+          "wape_total_pct": 4.62,
+          "wape_directional_pct": 6.67,
+          "count_accuracy_pct": 93.33,
+          "down_gt": 278,
+          "down_pred": 270,
+          "down_accuracy_pct": 93.53,
+          "up_gt": 112,
+          "up_pred": 116,
+          "up_accuracy_pct": 92.86
+        }
+      }
+    }
+  }
+}

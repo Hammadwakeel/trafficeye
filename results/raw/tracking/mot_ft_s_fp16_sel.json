@@ -1,6 +1,7 @@
 {
   "name": "ft_s_fp16_sel",
   "sequences": 40,
+  "duplicate_ids_dropped": 0,
   "combined": {
     "HOTA": 66.41,
     "DetA": 63.54,

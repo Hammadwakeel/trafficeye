@@ -8,7 +8,8 @@ the line-crossing rules switched on one at a time, so the detector and tracker a
   +hysteresis  3 px band around the line, 2 consecutive frames on the new side (the shipped default)
   +min-disp    also require 15 px of travel across the line since the track was first seen
 
-Settings were fixed before looking at test results; none is tuned here.
+Settings were fixed before looking at test results; none is tuned here. Use runs made without live stitching
+(tracks.csv holds the IDs after stitching when it was enabled).
 
   python scripts/eval/ablate_counting.py --runs runs/detrac_test/ft_s_fp16 --name ft_s_fp16
 """

@@ -5,8 +5,8 @@ Predictions whose box centre lies in a DETRAC ignored region are removed before 
 
 Ground truth: data/detrac_mot/gt/<seq>/gt/gt.txt (written by prepare_detrac.py --split test, frames
 1..N of the counting protocol). Predictions: <runs>/<seq>/tracks.csv from `trafficeye run` with
-output.log_tracks (raw tracker output, vehicle classes
-only, before ignore zones). TrackEval's MOTChallenge 2D box evaluator, class-agnostic, no MOT17
+output.log_tracks (tracker output after the config's ignore zones and, when enabled, tracklet stitching; vehicle
+classes only). TrackEval's MOTChallenge 2D box evaluator, class-agnostic, no MOT17
 distractor preprocessing.
 Needs a numpy<1.24 environment for TrackEval (see README).
 
@@ -35,6 +35,7 @@ def main() -> None:
     seqs = sorted(p.name for p in gt_root.iterdir() if (Path(a.runs) / p.name / "tracks.csv").exists())
     data_dir = Path(a.work) / a.name / "data"
     data_dir.mkdir(parents=True, exist_ok=True)
+    dup_ids = 0
     for s in seqs:
         n_frames = int([ln for ln in (gt_root / s / "seqinfo.ini").read_text().splitlines()
                         if ln.startswith("seqLength")][0].split("=")[1])
@@ -42,7 +43,8 @@ def main() -> None:
         ignored = json.loads(gp.read_text()).get("ignored_regions", []) if gp.exists() else []
         boxes = [(min(x for x, _ in r), min(y for _, y in r), max(x for x, _ in r), max(y for _, y in r))
                  for r in ignored]
-        with (Path(a.runs) / s / "tracks.csv").open() as fh, (data_dir / f"{s}.txt").open("w") as out:
+        best: dict[tuple[int, str], tuple[float, str]] = {}
+        with (Path(a.runs) / s / "tracks.csv").open() as fh:
             for r in csv.DictReader(fh):
                 f = int(r["frame"]) + 1
                 if f > n_frames:
@@ -51,7 +53,15 @@ def main() -> None:
                 cx, cy = (x1 + x2) / 2, (y1 + y2) / 2
                 if any(bx1 <= cx <= bx2 and by1 <= cy <= by2 for bx1, by1, bx2, by2 in boxes):
                     continue  # DETRAC protocol: no GT inside ignored regions, so predictions there are dropped
-                out.write(f"{f},{r['track_id']},{x1:.2f},{y1:.2f},{x2 - x1:.2f},{y2 - y1:.2f},{r['conf']},-1,-1,-1\n")
+                line = f"{f},{r['track_id']},{x1:.2f},{y1:.2f},{x2 - x1:.2f},{y2 - y1:.2f},{r['conf']},-1,-1,-1\n"
+                key = (f, r["track_id"])
+                if key in best:  # one ID twice in a frame (seen with BoT-SORT): keep the most confident box
+                    dup_ids += 1
+                    if float(r["conf"]) <= best[key][0]:
+                        continue
+                best[key] = (float(r["conf"]), line)
+        with (data_dir / f"{s}.txt").open("w") as out:
+            out.writelines(v[1] for v in best.values())
     seqmap = Path(a.work) / "seqmap.txt"
     seqmap.write_text("name\n" + "\n".join(seqs) + "\n")
     ev = trackeval.Evaluator({"USE_PARALLEL": False, "PRINT_RESULTS": False, "PRINT_CONFIG": False,
@@ -82,7 +92,8 @@ def main() -> None:
         gp = Path(a.gt_json) / f"{s}.json"
         if gp.exists():
             weather.setdefault(json.loads(gp.read_text())["attributes"].get("sence_weather"), []).append(s)
-    out = {"name": a.name, "sequences": len(seqs), "combined": pick(r["COMBINED_SEQ"]["pedestrian"]),
+    out = {"name": a.name, "sequences": len(seqs), "duplicate_ids_dropped": dup_ids,
+           "combined": pick(r["COMBINED_SEQ"]["pedestrian"]),
            "per_weather": {w: {"sequences": len(v), **combine(v)} for w, v in sorted(weather.items())},
            "per_sequence": {s: pick(r[s]["pedestrian"]) for s in seqs}}
     Path(a.out).mkdir(parents=True, exist_ok=True)
