@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Counting + tracking runs on all 40 UA-DETRAC test sequences (configs/detrac_test), one variant per argument.
-#   [SPLIT=val] scripts/jetson/run_detrac_test.sh name:engine:tracker:classes[:agnostic|-[:rule]] ...
+#   [SPLIT=val] scripts/jetson/run_detrac_test.sh name:engine:tracker:classes[:agnostic|-[:rule[:stitch_gap_s,gate_h,hist_sim]]] ...
 #   rule = naive | hysteresis (default) | mindisp   (counting rules of scripts/eval/ablate_counting.py)
 #   e.g. coco_s_fp16:yolo11s_fp16:bytetrack.yaml:car,bus,truck
 #        ft_s_fp16:yolo11s_detrac_fp16:bytetrack.yaml:car,bus,van,others
@@ -11,7 +11,7 @@ cd "$(dirname "$0")/../.."
 IMG=trafficeye:jetson
 SPLIT=${SPLIT:-test}   # test = configs/detrac_test (40 seqs); val = configs/detrac_val (6 held-out train seqs)
 for v in "$@"; do
-  IFS=: read -r name engine tracker classes agn rule <<< "$v"
+  IFS=: read -r name engine tracker classes agn rule stitch <<< "$v"
   extra=""; [ "${agn:-}" = "agnostic" ] && extra="--agnostic-nms"
   case "${rule:-hysteresis}" in
     naive) extra="$extra --deadband-px 0 --confirm-frames 1 --min-displacement-px 0" ;;
@@ -19,6 +19,10 @@ for v in "$@"; do
     mindisp) extra="$extra --deadband-px 3 --confirm-frames 2 --min-displacement-px 15" ;;
     *) echo "unknown rule $rule"; exit 2 ;;
   esac
+  if [ -n "${stitch:-}" ]; then
+    IFS=, read -r sg sh sa <<< "$stitch"
+    extra="$extra --stitch --stitch-max-gap-s $sg --stitch-gate-h $sh --stitch-min-hist-sim ${sa:-0}"
+  fi
   for cfg in configs/detrac_$SPLIT/*.yaml; do
     seq=$(basename "$cfg" .yaml)
     out="runs/detrac_$SPLIT/$name/$seq"

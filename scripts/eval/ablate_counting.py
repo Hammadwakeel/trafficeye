@@ -21,6 +21,8 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
+import cv2
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from eval_counting import aggregate  # noqa: E402
@@ -46,6 +48,10 @@ STITCH = {
     "s1.5_g1.0": {"max_gap_s": 1.5, "gate_h": 1.0},
     "s2.5_g0.5": {"max_gap_s": 2.5, "gate_h": 0.5},
     "s2.5_g1.0": {"max_gap_s": 2.5, "gate_h": 1.0},
+    # with appearance: colour-histogram cosine similarity >= 0.6 / 0.8 (needs --images-local)
+    "s2.5_g1.0_app0.6": {"max_gap_s": 2.5, "gate_h": 1.0, "min_hist_sim": 0.6},
+    "s2.5_g1.0_app0.8": {"max_gap_s": 2.5, "gate_h": 1.0, "min_hist_sim": 0.8},
+    "s1.5_g1.0_app0.6": {"max_gap_s": 1.5, "gate_h": 1.0, "min_hist_sim": 0.6},
 }
 
 
@@ -67,11 +73,18 @@ def load_frames(cfg_path: Path, tracks_csv: Path) -> tuple[dict[int, list[Track]
 
 
 def replay(cfg_path: Path, frames: dict[int, list[Track]], times: dict[int, float], rule: dict,
-           stitch: dict | None) -> dict[str, int]:
-    lc = LaneCounter(load_config(cfg_path).lanes, **rule)
+           stitch: dict | None, images_local: str | None = None) -> dict[str, int]:
+    cfg = load_config(cfg_path)
+    lc = LaneCounter(cfg.lanes, **rule)
     st = TrackletStitcher(**stitch) if stitch else None
+    pattern = None
+    if st and st.min_hist_sim > 0:
+        if not images_local:
+            raise SystemExit("appearance stitching needs --images-local")
+        pattern = cfg.source.uri.replace("data/detrac/images", images_local)
     for f in sorted(frames):
-        lc.update(times[f], st.update(times[f], frames[f]) if st else frames[f])
+        img = cv2.imread(pattern % (f + 1)) if pattern else None
+        lc.update(times[f], st.update(times[f], frames[f], img) if st else frames[f])
     tot = lc.totals()
     return {"down": sum(sum(v["forward"].values()) for v in tot.values()),
             "up": sum(sum(v["reverse"].values()) for v in tot.values())}
@@ -87,6 +100,7 @@ def main() -> None:
     ap.add_argument("--rules", nargs="+", default=list(RULES))
     ap.add_argument("--stitch", nargs="+", default=["off"], help=f"stitching settings from {list(STITCH)}")
     ap.add_argument("--quiet", action="store_true")
+    ap.add_argument("--images-local", default=None, help="local frame root for appearance stitching")
     a = ap.parse_args()
     data = {}
     for gp in sorted(Path(a.gt).glob("*.json")):
@@ -101,7 +115,7 @@ def main() -> None:
         for rname in a.rules:
             rows = []
             for seq, (gt, cfg, frames, times) in data.items():
-                pred = replay(cfg, frames, times, RULES[rname], STITCH[sname])
+                pred = replay(cfg, frames, times, RULES[rname], STITCH[sname], a.images_local)
                 g = gt["counts"]
                 rows.append({"sequence": seq, "weather": gt["attributes"].get("sence_weather"), "gt": g,
                              "pred": pred, "gt_total": g["down"] + g["up"], "pred_total": pred["down"] + pred["up"],

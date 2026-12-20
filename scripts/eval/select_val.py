@@ -25,8 +25,10 @@ VAL = Path("results/raw/val")
 
 def main() -> None:
     rows = []
-    for rp in sorted(VAL.glob("counting_rules_*.json")):
-        run = rp.stem.removeprefix("counting_rules_")
+    files = {p.stem.removeprefix("counting_rules_"): p for p in VAL.glob("counting_rules_*.json")
+             if not p.stem.startswith("counting_rules_stitch_")}
+    files.update({p.stem.removeprefix("counting_rules_stitch_"): p for p in VAL.glob("counting_rules_stitch_*.json")})
+    for run, rp in sorted(files.items()):
         rules = json.loads(rp.read_text())["results"]
         mp = VAL / f"mot_{run}.json"
         mot = json.loads(mp.read_text())["combined"] if mp.exists() else {}

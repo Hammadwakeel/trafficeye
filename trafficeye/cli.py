@@ -44,6 +44,9 @@ def cmd_run(a: argparse.Namespace) -> int:
         cfg.model.agnostic_nms = True
     if a.stitch:
         cfg.stitching.enabled = True
+    for k in ("max_gap_s", "gate_h", "min_hist_sim"):
+        if getattr(a, f"stitch_{k}") is not None:
+            setattr(cfg.stitching, k, getattr(a, f"stitch_{k}"))
     for k in ("deadband_px", "confirm_frames", "min_displacement_px"):
         if getattr(a, k) is not None:
             setattr(cfg.counting, k, getattr(a, k))
@@ -144,6 +147,9 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--classes", default=None, help="override model.classes, comma-separated")
     r.add_argument("--agnostic-nms", action="store_true", help="class-agnostic NMS (override model.agnostic_nms)")
     r.add_argument("--stitch", action="store_true", help="enable tracklet stitching (override stitching.enabled)")
+    r.add_argument("--stitch-max-gap-s", type=float, default=None, help="override stitching.max_gap_s")
+    r.add_argument("--stitch-gate-h", type=float, default=None, help="override stitching.gate_h")
+    r.add_argument("--stitch-min-hist-sim", type=float, default=None, help="override stitching.min_hist_sim")
     r.add_argument("--deadband-px", type=float, default=None, help="override counting.deadband_px")
     r.add_argument("--confirm-frames", type=int, default=None, help="override counting.confirm_frames")
     r.add_argument("--min-displacement-px", type=float, default=None, help="override counting.min_displacement_px")
