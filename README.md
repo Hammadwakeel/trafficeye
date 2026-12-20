@@ -13,7 +13,7 @@ Full demo (55 s, real Jetson output): [`media/demo.mp4`](media/demo.mp4)
 **Measured on a Jetson Orin Nano 8 GB (15 W mode), UA-DETRAC test split (all 40 sequences, 55,021 frames,
 1,468 line crossings):** line-count accuracy **91.8 %** (YOLO11s COCO, FP16, ByteTrack), event-level F1 93.4 %,
 HOTA 65.8 / MOTA 71.6 / IDF1 78.2; fine-tuning YOLO11s on the UA-DETRAC train split raises class-agnostic
-mAP50-95 from 0.579 to 0.628 but does **not** improve counting (87.5-89.9 %, more fragmented tracks). Throughput
+mAP50-95 from 0.579 to 0.628 but does **not** improve counting (83.9-89.9 % across 6 tracker settings; more false and duplicate crossings), and neither did tracker tuning or tracklet stitching chosen on validation. Throughput
 20.4 FPS (YOLO11s FP16) / 23.9 FPS (INT8) for 1080p headless, 2 streams 36.8-39.3 FPS total at 6-9.5 W board
 power. Full tables: [`results/summary.md`](results/summary.md).
 
